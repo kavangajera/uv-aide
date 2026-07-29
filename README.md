@@ -9,15 +9,31 @@ cached prefix trie with precomputed matches at each node.
 
 ## Install
 
+Global tool setup:
+
 ```console
-uv tool install uv-add-complete
-uvpy init --yes
+uv tool install "uv-add-complete>=0.1.2"
+uvpy init --yes --tab-ui
 ```
 
 Restart your shell, then complete dependencies while writing `uv add` commands:
 
 ```console
 uv add fast<Tab> py<Tab>
+```
+
+Project-local setup:
+
+```console
+uv add "uv-add-complete>=0.1.2"
+uv run uvpy init --yes --tab-ui
+```
+
+When installed as a project dependency, run commands through `uv run`:
+
+```console
+uv run uvpy --version
+uv run uvpy add py --list
 ```
 
 ## Development

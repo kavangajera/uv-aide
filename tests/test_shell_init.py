@@ -61,6 +61,24 @@ def test_install_completion_uses_current_command_path(tmp_path) -> None:
     assert f"& '{command_path}' completion powershell | Invoke-Expression" in content
 
 
+def test_install_completion_can_enable_powershell_tab_ui(tmp_path) -> None:
+    profile_path = tmp_path / "profile.ps1"
+
+    result = install_completion(
+        shell="powershell",
+        profile_path=profile_path,
+        yes=True,
+        command_path="uvpy",
+        tab_ui=True,
+    )
+
+    content = profile_path.read_text(encoding="utf-8")
+    assert result.changed is True
+    assert "Set-PSReadLineKeyHandler -Key Tab" in content
+    assert "Invoke-UvpyTabUi" in content
+    assert "PACKAGE             CATEGORY       DESCRIPTION" in content
+
+
 def test_install_completion_is_idempotent(tmp_path) -> None:
     profile_path = tmp_path / ".bashrc"
 
@@ -89,6 +107,28 @@ def test_uvpy_init_updates_explicit_profile(capsys, tmp_path) -> None:
     assert "completion powershell | Invoke-Expression" in profile_path.read_text(
         encoding="utf-8"
     )
+
+
+def test_uvpy_init_can_enable_tab_ui(capsys, tmp_path) -> None:
+    profile_path = tmp_path / "profile.ps1"
+
+    exit_code = uvpy_main(
+        [
+            "init",
+            "--shell",
+            "powershell",
+            "--profile",
+            str(profile_path),
+            "--yes",
+            "--tab-ui",
+        ]
+    )
+
+    output = capsys.readouterr().out
+    content = profile_path.read_text(encoding="utf-8")
+    assert exit_code == 0
+    assert "Shell profile updated." in output
+    assert "Set-PSReadLineKeyHandler -Key Tab" in content
 
 
 def test_uvpy_init_requires_yes_in_non_interactive_mode(capsys, tmp_path) -> None:

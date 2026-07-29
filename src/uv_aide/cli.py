@@ -161,6 +161,11 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Show what would change without writing the profile.",
     )
+    init_parser.add_argument(
+        "--tab-ui",
+        action="store_true",
+        help="Use a table-style Tab picker for uv add in PowerShell.",
+    )
 
     internal_complete_parser = subparsers.add_parser(
         "_complete",
@@ -634,6 +639,7 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
             yes=arguments.yes,
             dry_run=arguments.dry_run,
             command_path=sys.argv[0],
+            tab_ui=arguments.tab_ui,
         )
         print(f"{result.message} ({result.shell}: {result.profile_path})")
         if result.changed and not arguments.dry_run:

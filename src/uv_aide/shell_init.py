@@ -70,11 +70,19 @@ def quote_posix_shell_string(value: str) -> str:
     return "'" + value.replace("'", "'\"'\"'") + "'"
 
 
-def render_shell_completion(shell: str, *, command_path: str = "uvpy") -> str:
+def render_shell_completion(
+    shell: str,
+    *,
+    command_path: str = "uvpy",
+    tab_ui: bool = False,
+) -> str:
     """Render the shell-specific completion setup."""
     if shell in {"powershell", "pwsh"}:
         command = quote_powershell_string(command_path)
-        return f"& {command} completion powershell | Invoke-Expression"
+        script = f"& {command} completion powershell | Invoke-Expression"
+        if tab_ui:
+            script = f"{script}\n\n{render_powershell_tab_ui(command)}"
+        return script
 
     if shell == "bash":
         command = quote_posix_shell_string(command_path)
@@ -143,9 +151,114 @@ def quote_powershell_string(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def render_profile_block(shell: str, *, command_path: str = "uvpy") -> str:
+def render_powershell_tab_ui(command: str) -> str:
+    """Render an opt-in PSReadLine Tab UI for uv add."""
+    return f"""
+function Invoke-UvpyTabUi {{
+    $line = ''
+    $cursor = 0
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+    $prefix = $line.Substring(0, $cursor)
+
+    if ($prefix -notmatch '(^|\\s)(uv|uvpy)\\s+add\\s+(?<word>[^\\s]*)$') {{
+        [Microsoft.PowerShell.PSConsoleReadLine]::TabCompleteNext()
+        return
+    }}
+
+    $word = $Matches['word']
+    $wordStart = $cursor - $word.Length
+    $lineBeforeWord = $prefix.Substring(0, $wordStart)
+
+    if (-not $global:UvpyTabUiState) {{
+        $global:UvpyTabUiState = @{{
+            Query = ''
+            Replacement = ''
+            LineBeforeWord = ''
+            WordStart = -1
+            Index = 0
+        }}
+    }}
+
+    if (
+        $global:UvpyTabUiState.WordStart -eq $wordStart -and
+        $global:UvpyTabUiState.LineBeforeWord -eq $lineBeforeWord -and
+        $global:UvpyTabUiState.Replacement -eq $word
+    ) {{
+        $query = $global:UvpyTabUiState.Query
+    }} else {{
+        $query = $word
+        $global:UvpyTabUiState.Query = $query
+        $global:UvpyTabUiState.LineBeforeWord = $lineBeforeWord
+        $global:UvpyTabUiState.WordStart = $wordStart
+        $global:UvpyTabUiState.Index = 0
+    }}
+
+    $items = @(& {command} _complete add $query `
+        --page 0 --page-size 10 --format powershell)
+    if ($items.Count -eq 0) {{
+        [Microsoft.PowerShell.PSConsoleReadLine]::TabCompleteNext()
+        return
+    }}
+
+    $selectedIndex = $global:UvpyTabUiState.Index % $items.Count
+    $selectedColumns = $items[$selectedIndex] -split "`t", 3
+    if ($selectedColumns.Count -lt 3) {{
+        [Microsoft.PowerShell.PSConsoleReadLine]::TabCompleteNext()
+        return
+    }}
+
+    $selectedName = $selectedColumns[0]
+    [Microsoft.PowerShell.PSConsoleReadLine]::Replace(
+        $wordStart,
+        $word.Length,
+        $selectedName
+    )
+    [Microsoft.PowerShell.PSConsoleReadLine]::SetCursorPosition(
+        $wordStart + $selectedName.Length
+    )
+
+    $global:UvpyTabUiState.Replacement = $selectedName
+    $global:UvpyTabUiState.Index += 1
+
+    Write-Host ''
+    $header = '  PACKAGE             CATEGORY       DESCRIPTION'
+    Write-Host $header -ForegroundColor DarkGray
+    for ($index = 0; $index -lt $items.Count; $index += 1) {{
+        $columns = $items[$index] -split "`t", 3
+        if ($columns.Count -lt 3) {{
+            continue
+        }}
+        $icon = if ($index -eq $selectedIndex) {{ '●' }} else {{ ' ' }}
+        $row = '  {{0}} {{1,-18}} {{2,-14}} {{3}}' -f (
+            $icon,
+            $columns[0],
+            $columns[1],
+            $columns[2]
+        )
+        if ($index -eq $selectedIndex) {{
+            Write-Host $row -ForegroundColor Cyan
+        }} else {{
+            Write-Host $row
+        }}
+    }}
+}}
+
+Set-PSReadLineKeyHandler -Key Tab -ScriptBlock {{ Invoke-UvpyTabUi }}
+""".strip()
+
+
+def render_profile_block(
+    shell: str,
+    *,
+    command_path: str = "uvpy",
+    tab_ui: bool = False,
+) -> str:
     """Render the managed profile block."""
-    script = render_shell_completion(shell, command_path=command_path)
+    script = render_shell_completion(
+        shell,
+        command_path=command_path,
+        tab_ui=tab_ui,
+    )
     return f"{COMPLETION_MARKER_START}\n{script}\n{COMPLETION_MARKER_END}\n"
 
 
@@ -157,12 +270,17 @@ def install_completion(
     yes: bool = False,
     dry_run: bool = False,
     command_path: str = "uvpy",
+    tab_ui: bool = False,
     input_stream: TextIO = sys.stdin,
     output_stream: TextIO = sys.stdout,
 ) -> InitResult:
     """Install shell completion into the detected profile."""
     profile = profile_path or default_profile_path(shell, home=home)
-    block = render_profile_block(shell, command_path=command_path)
+    block = render_profile_block(
+        shell,
+        command_path=command_path,
+        tab_ui=tab_ui,
+    )
 
     if not yes and not dry_run:
         if not input_stream.isatty():
