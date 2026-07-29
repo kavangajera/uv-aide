@@ -179,14 +179,30 @@ complete -F _uvpy_uv_completion uvpy
     if shell == "zsh":
         command = quote_posix_shell_string(command_path)
         return """
+zmodload -i zsh/complist
+autoload -Uz compinit
+if ! whence -w compdef >/dev/null 2>&1; then
+    compinit
+fi
+
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' menu select=1
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' group-name ''
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' format '%F{39}curated uv packages%f'
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' list-prompt '%F{39}Tab%f cycles'
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' select-prompt '%F{39}uv-aide%f'
+
 _uvpy_uv_completion() {
     if [[ "$words[2]" != "add" ]]; then
-        return
+        return 1
     fi
 
     local -a packages
     packages=("${(@f)$(__UVPY_COMMAND__ _complete add "$PREFIX" --format zsh)}")
-    _describe -t packages 'packages' packages
+    if (( ${#packages} == 0 )); then
+        return 1
+    fi
+
+    _describe -t uvpy-packages 'packages' packages -V uvpy-packages
 }
 
 compdef _uvpy_uv_completion uv

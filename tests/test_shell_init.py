@@ -72,7 +72,12 @@ def test_render_shell_completion_supports_common_shells() -> None:
     zsh_completion = render_shell_completion("zsh")
     fish_completion = render_shell_completion("fish")
     assert "--format zsh" in zsh_completion
-    assert "_describe -t packages 'packages' packages" in zsh_completion
+    assert "zmodload -i zsh/complist" in zsh_completion
+    assert "menu select=1" in zsh_completion
+    assert "format '%F{39}curated uv packages%f'" in zsh_completion
+    assert "_describe -t uvpy-packages 'packages' packages -V uvpy-packages" in (
+        zsh_completion
+    )
     assert "compdef _uvpy_uv_completion uv" in zsh_completion
     assert "--format fish" in fish_completion
     assert "complete -c uv -f" in fish_completion
