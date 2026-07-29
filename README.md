@@ -11,7 +11,7 @@ Smart dependency completion for `uv add`.
 adds shell completions for `uv add`, shows package suggestions from an offline
 lookup catalog, and includes useful metadata such as category and description.
 
-![uv-add-complete package completion UI](docs/assets/completion-ui.png)
+![uv-add-complete package completion UI](https://raw.githubusercontent.com/kavangajera/uv-aide/master/docs/assets/completion-ui.png)
 
 ## Why
 
@@ -44,7 +44,7 @@ integrations, ML libraries, vector databases, testing tools, and more.
 Use this when you want completion available across projects:
 
 ```console
-uv tool install "uv-add-complete>=0.1.6"
+uv tool install "uv-add-complete>=0.1.7"
 uvpy init --yes
 ```
 
@@ -59,7 +59,7 @@ uv add fast<Tab> py<Tab>
 Use this when you only want it inside one project:
 
 ```console
-uv add "uv-add-complete>=0.1.6"
+uv add "uv-add-complete>=0.1.7"
 uv run uvpy init --yes
 ```
 
@@ -166,14 +166,14 @@ This project publishes to PyPI through GitHub Actions and PyPI Trusted
 Publishing. PyPI versions are immutable, so every release must use a fresh
 version number.
 
-For `0.1.6`:
+For `0.1.7`:
 
 ```console
-uv version 0.1.6
+uv version 0.1.7
 git add .
 git commit -m "feat(catalog): expand package lookup database"
 git push
-gh release create v0.1.6 --title "v0.1.6" --notes "Expand package lookup database"
+gh release create v0.1.7 --title "v0.1.7" --notes "Fix README screenshot and smoke workflow"
 ```
 
 ## Links
