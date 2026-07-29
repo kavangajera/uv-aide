@@ -12,7 +12,7 @@ cached prefix trie with precomputed matches at each node.
 Global tool setup:
 
 ```console
-uv tool install "uv-add-complete>=0.1.3"
+uv tool install "uv-add-complete>=0.1.4"
 uvpy init --yes
 ```
 
@@ -25,7 +25,7 @@ uv add fast<Tab> py<Tab>
 Project-local setup:
 
 ```console
-uv add "uv-add-complete>=0.1.3"
+uv add "uv-add-complete>=0.1.4"
 uv run uvpy init --yes
 ```
 
@@ -41,6 +41,10 @@ PowerShell users can opt into the experimental Tab cycling UI:
 ```console
 uvpy init --yes --tab-ui
 ```
+
+`uvpy init` auto-detects your current shell. If detection is wrong, pass
+`--shell powershell`, `--shell pwsh`, `--shell zsh`, `--shell bash`, or
+`--shell fish`.
 
 ## Development
 

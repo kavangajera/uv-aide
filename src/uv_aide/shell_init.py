@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,14 +37,83 @@ def detect_shell(
     if shell in {"bash", "zsh", "fish"}:
         return shell
 
-    parent_process = environment.get("UVPY_SHELL", "").lower()
-    if parent_process in SUPPORTED_SHELLS:
-        return parent_process
+    configured_shell = normalize_shell_name(environment.get("UVPY_SHELL", ""))
+    if configured_shell:
+        return configured_shell
+
+    process_shell = detect_parent_shell(platform_name)
+    if process_shell:
+        return process_shell
 
     if platform_name.startswith("win"):
         return "powershell"
 
     return "bash"
+
+
+def normalize_shell_name(value: str) -> str | None:
+    """Normalize process names to supported shell names."""
+    name = Path(value).name.lower()
+    if name.endswith(".exe"):
+        name = name[:-4]
+
+    if name in {"powershell", "pwsh", "bash", "zsh", "fish"}:
+        return name
+
+    return None
+
+
+def detect_parent_shell(platform_name: str) -> str | None:
+    """Detect the parent shell process without third-party dependencies."""
+    parent_process_id = os.getppid()
+
+    if platform_name.startswith("win"):
+        return detect_windows_parent_shell(parent_process_id)
+
+    return detect_posix_parent_shell(parent_process_id)
+
+
+def detect_windows_parent_shell(parent_process_id: int) -> str | None:
+    """Detect the parent shell on Windows."""
+    try:
+        result = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                f"(Get-Process -Id {parent_process_id}).ProcessName",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+    if result.returncode != 0:
+        return None
+
+    return normalize_shell_name(result.stdout.strip())
+
+
+def detect_posix_parent_shell(parent_process_id: int) -> str | None:
+    """Detect the parent shell on POSIX systems."""
+    try:
+        result = subprocess.run(
+            ["ps", "-p", str(parent_process_id), "-o", "comm="],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+    if result.returncode != 0:
+        return None
+
+    return normalize_shell_name(result.stdout.strip())
 
 
 def default_profile_path(shell: str, *, home: Path | None = None) -> Path:

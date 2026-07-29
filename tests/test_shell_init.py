@@ -4,8 +4,10 @@ from uv_aide.cli import uvpy_main
 from uv_aide.shell_init import (
     COMPLETION_MARKER_END,
     COMPLETION_MARKER_START,
+    detect_parent_shell,
     detect_shell,
     install_completion,
+    normalize_shell_name,
     render_shell_completion,
 )
 
@@ -20,6 +22,44 @@ def test_detect_shell_reads_posix_shell_name() -> None:
     shell = detect_shell(env={"SHELL": "/bin/zsh"}, platform="linux")
 
     assert shell == "zsh"
+
+
+def test_detect_shell_reads_explicit_uvpy_shell_override() -> None:
+    shell = detect_shell(env={"UVPY_SHELL": "pwsh.exe"}, platform="win32")
+
+    assert shell == "pwsh"
+
+
+def test_detect_shell_uses_parent_process_when_shell_env_is_missing(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        "uv_aide.shell_init.detect_parent_shell",
+        lambda platform_name: "fish",
+    )
+
+    shell = detect_shell(env={}, platform="linux")
+
+    assert shell == "fish"
+
+
+def test_normalize_shell_name_accepts_supported_shell_process_names() -> None:
+    assert normalize_shell_name("powershell.exe") == "powershell"
+    assert normalize_shell_name("/bin/zsh") == "zsh"
+    assert normalize_shell_name("python") is None
+
+
+def test_detect_parent_shell_returns_none_when_process_lookup_fails(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        "uv_aide.shell_init.detect_posix_parent_shell",
+        lambda pid: None,
+    )
+
+    shell = detect_parent_shell("linux")
+
+    assert shell is None
 
 
 def test_render_shell_completion_supports_common_shells() -> None:
