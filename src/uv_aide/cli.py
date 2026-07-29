@@ -633,6 +633,7 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
             profile_path=arguments.profile,
             yes=arguments.yes,
             dry_run=arguments.dry_run,
+            command_path=sys.argv[0],
         )
         print(f"{result.message} ({result.shell}: {result.profile_path})")
         if result.changed and not arguments.dry_run:

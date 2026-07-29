@@ -65,12 +65,19 @@ def default_profile_path(shell: str, *, home: Path | None = None) -> Path:
     raise ValueError(f"Unsupported shell '{shell}'. Supported shells: {supported}")
 
 
-def render_shell_completion(shell: str) -> str:
+def quote_posix_shell_string(value: str) -> str:
+    """Quote a value for POSIX shell single-quoted strings."""
+    return "'" + value.replace("'", "'\"'\"'") + "'"
+
+
+def render_shell_completion(shell: str, *, command_path: str = "uvpy") -> str:
     """Render the shell-specific completion setup."""
     if shell in {"powershell", "pwsh"}:
-        return "uvpy completion powershell | Invoke-Expression"
+        command = quote_powershell_string(command_path)
+        return f"& {command} completion powershell | Invoke-Expression"
 
     if shell == "bash":
+        command = quote_posix_shell_string(command_path)
         return """
 _uvpy_uv_completion() {
     local command="${COMP_WORDS[0]}"
@@ -84,14 +91,15 @@ _uvpy_uv_completion() {
         return
     fi
 
-    mapfile -t COMPREPLY < <(uvpy _complete add "$current" --format names)
+    mapfile -t COMPREPLY < <(__UVPY_COMMAND__ _complete add "$current" --format names)
 }
 
 complete -F _uvpy_uv_completion uv
 complete -F _uvpy_uv_completion uvpy
-""".strip()
+""".strip().replace("__UVPY_COMMAND__", command)
 
     if shell == "zsh":
+        command = quote_posix_shell_string(command_path)
         return """
 _uvpy_uv_completion() {
     if [[ "$words[2]" != "add" ]]; then
@@ -99,15 +107,16 @@ _uvpy_uv_completion() {
     fi
 
     local -a packages
-    packages=("${(@f)$(uvpy _complete add "$PREFIX" --format names)}")
+    packages=("${(@f)$(__UVPY_COMMAND__ _complete add "$PREFIX" --format names)}")
     compadd -a packages
 }
 
 compdef _uvpy_uv_completion uv
 compdef _uvpy_uv_completion uvpy
-""".strip()
+""".strip().replace("__UVPY_COMMAND__", command)
 
     if shell == "fish":
+        command = quote_posix_shell_string(command_path)
         return """
 function __uvpy_complete_add
     set -l tokens (commandline -opc)
@@ -118,20 +127,25 @@ function __uvpy_complete_add
         return
     end
 
-    uvpy _complete add (commandline -ct) --format names
+    __UVPY_COMMAND__ _complete add (commandline -ct) --format names
 end
 
 complete -c uv -f -a "(__uvpy_complete_add)"
 complete -c uvpy -f -a "(__uvpy_complete_add)"
-""".strip()
+""".strip().replace("__UVPY_COMMAND__", command)
 
     supported = ", ".join(SUPPORTED_SHELLS)
     raise ValueError(f"Unsupported shell '{shell}'. Supported shells: {supported}")
 
 
-def render_profile_block(shell: str) -> str:
+def quote_powershell_string(value: str) -> str:
+    """Quote a value for PowerShell single-quoted strings."""
+    return "'" + value.replace("'", "''") + "'"
+
+
+def render_profile_block(shell: str, *, command_path: str = "uvpy") -> str:
     """Render the managed profile block."""
-    script = render_shell_completion(shell)
+    script = render_shell_completion(shell, command_path=command_path)
     return f"{COMPLETION_MARKER_START}\n{script}\n{COMPLETION_MARKER_END}\n"
 
 
@@ -142,12 +156,13 @@ def install_completion(
     home: Path | None = None,
     yes: bool = False,
     dry_run: bool = False,
+    command_path: str = "uvpy",
     input_stream: TextIO = sys.stdin,
     output_stream: TextIO = sys.stdout,
 ) -> InitResult:
     """Install shell completion into the detected profile."""
     profile = profile_path or default_profile_path(shell, home=home)
-    block = render_profile_block(shell)
+    block = render_profile_block(shell, command_path=command_path)
 
     if not yes and not dry_run:
         if not input_stream.isatty():

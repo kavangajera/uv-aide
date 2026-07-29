@@ -23,8 +23,12 @@ def test_detect_shell_reads_posix_shell_name() -> None:
 
 
 def test_render_shell_completion_supports_common_shells() -> None:
-    assert "Invoke-Expression" in render_shell_completion("powershell")
-    assert "complete -F _uvpy_uv_completion uv" in render_shell_completion("bash")
+    assert "& 'uvpy' completion powershell | Invoke-Expression" in (
+        render_shell_completion("powershell")
+    )
+    assert "complete -F _uvpy_uv_completion uv" in (
+        render_shell_completion("bash")
+    )
     assert "compdef _uvpy_uv_completion uv" in render_shell_completion("zsh")
     assert "complete -c uv -f" in render_shell_completion("fish")
 
@@ -38,7 +42,23 @@ def test_install_completion_writes_managed_block(tmp_path) -> None:
     assert result.changed is True
     assert COMPLETION_MARKER_START in content
     assert COMPLETION_MARKER_END in content
-    assert "uvpy _complete add" in content
+    assert "'uvpy' _complete add" in content
+
+
+def test_install_completion_uses_current_command_path(tmp_path) -> None:
+    profile_path = tmp_path / "profile.ps1"
+    command_path = r"C:\project\.venv\Scripts\uvpy.exe"
+
+    result = install_completion(
+        shell="powershell",
+        profile_path=profile_path,
+        yes=True,
+        command_path=command_path,
+    )
+
+    content = profile_path.read_text(encoding="utf-8")
+    assert result.changed is True
+    assert f"& '{command_path}' completion powershell | Invoke-Expression" in content
 
 
 def test_install_completion_is_idempotent(tmp_path) -> None:
@@ -66,7 +86,7 @@ def test_uvpy_init_updates_explicit_profile(capsys, tmp_path) -> None:
     assert exit_code == 0
     assert "Shell profile updated." in output
     assert "Restart your shell" in output
-    assert "uvpy completion powershell | Invoke-Expression" in profile_path.read_text(
+    assert "completion powershell | Invoke-Expression" in profile_path.read_text(
         encoding="utf-8"
     )
 
