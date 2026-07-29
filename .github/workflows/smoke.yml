@@ -1,0 +1,70 @@
+name: Smoke
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Check lint
+        run: uv run ruff check .
+
+      - name: Build package
+        run: uv build
+
+      - name: Check bash setup
+        shell: bash
+        run: |
+          uv run uvpy init --shell bash --dry-run
+          uv run uvpy _complete add py --format names
+
+      - name: Check zsh setup
+        shell: bash
+        run: |
+          uv run uvpy init --shell zsh --dry-run
+          uv run uvpy _complete add py --format zsh
+
+      - name: Check fish setup
+        shell: bash
+        run: |
+          uv run uvpy init --shell fish --dry-run
+          uv run uvpy _complete add py --format fish
+
+      - name: Check PowerShell completion
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          uv run uvpy completion powershell | Invoke-Expression
+          $matches = (TabExpansion2 -inputScript 'uv add py' -cursorColumn 9).CompletionMatches
+          $matches | Select-Object CompletionText,ListItemText,ToolTip
+          if ($matches.Count -lt 3) {
+            throw "Expected at least 3 PowerShell completion matches."
+          }
+          if ($matches[0].ListItemText -notmatch 'configuration|testing') {
+            throw "Expected completion list text to include package info."
+          }
