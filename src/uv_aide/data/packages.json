@@ -1,0 +1,110 @@
+[
+  {
+    "name": "aiosqlite",
+    "summary": "AsyncIO bridge for Python's built-in SQLite module.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/aiosqlite/"
+  },
+  {
+    "name": "alembic",
+    "summary": "Database migration tooling for SQLAlchemy projects.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/alembic/"
+  },
+  {
+    "name": "black",
+    "summary": "Opinionated automatic Python code formatter.",
+    "category": "quality",
+    "project_url": "https://pypi.org/project/black/"
+  },
+  {
+    "name": "django",
+    "summary": "Full-featured web framework for database-backed applications.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/Django/"
+  },
+  {
+    "name": "fastapi",
+    "summary": "Modern API framework based on Python type hints.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/fastapi/"
+  },
+  {
+    "name": "flask",
+    "summary": "Lightweight WSGI web application framework.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/Flask/"
+  },
+  {
+    "name": "httpx",
+    "summary": "HTTP client with synchronous and asynchronous APIs.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/httpx/"
+  },
+  {
+    "name": "mypy",
+    "summary": "Static type checker for Python.",
+    "category": "quality",
+    "project_url": "https://pypi.org/project/mypy/"
+  },
+  {
+    "name": "numpy",
+    "summary": "Foundational multidimensional array and numerical computing library.",
+    "category": "data",
+    "project_url": "https://pypi.org/project/numpy/"
+  },
+  {
+    "name": "pandas",
+    "summary": "Data analysis and manipulation library built around DataFrames.",
+    "category": "data",
+    "project_url": "https://pypi.org/project/pandas/"
+  },
+  {
+    "name": "pydantic-settings",
+    "summary": "Application settings management powered by Pydantic.",
+    "category": "configuration",
+    "project_url": "https://pypi.org/project/pydantic-settings/"
+  },
+  {
+    "name": "pytest",
+    "summary": "Testing framework for concise unit and integration tests.",
+    "category": "testing",
+    "project_url": "https://pypi.org/project/pytest/"
+  },
+  {
+    "name": "python-dotenv",
+    "summary": "Loads environment variables from local .env files.",
+    "category": "configuration",
+    "project_url": "https://pypi.org/project/python-dotenv/"
+  },
+  {
+    "name": "requests",
+    "summary": "User-friendly synchronous HTTP client.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/requests/"
+  },
+  {
+    "name": "ruff",
+    "summary": "Fast Python linter and formatter.",
+    "category": "quality",
+    "project_url": "https://pypi.org/project/ruff/"
+  },
+  {
+    "name": "sqlalchemy",
+    "summary": "SQL toolkit and object-relational mapper.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/SQLAlchemy/"
+  },
+  {
+    "name": "typer",
+    "summary": "CLI framework based on Python type hints.",
+    "category": "cli",
+    "project_url": "https://pypi.org/project/typer/"
+  },
+  {
+    "name": "uvicorn",
+    "summary": "ASGI web server commonly used to run FastAPI applications.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/uvicorn/"
+  }
+]

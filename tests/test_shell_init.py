@@ -1,0 +1,84 @@
+"""Tests for shell profile initialization."""
+
+from uv_aide.cli import uvpy_main
+from uv_aide.shell_init import (
+    COMPLETION_MARKER_END,
+    COMPLETION_MARKER_START,
+    detect_shell,
+    install_completion,
+    render_shell_completion,
+)
+
+
+def test_detect_shell_uses_windows_powershell_default() -> None:
+    shell = detect_shell(env={}, platform="win32")
+
+    assert shell == "powershell"
+
+
+def test_detect_shell_reads_posix_shell_name() -> None:
+    shell = detect_shell(env={"SHELL": "/bin/zsh"}, platform="linux")
+
+    assert shell == "zsh"
+
+
+def test_render_shell_completion_supports_common_shells() -> None:
+    assert "Invoke-Expression" in render_shell_completion("powershell")
+    assert "complete -F _uvpy_uv_completion uv" in render_shell_completion("bash")
+    assert "compdef _uvpy_uv_completion uv" in render_shell_completion("zsh")
+    assert "complete -c uv -f" in render_shell_completion("fish")
+
+
+def test_install_completion_writes_managed_block(tmp_path) -> None:
+    profile_path = tmp_path / ".bashrc"
+
+    result = install_completion(shell="bash", profile_path=profile_path, yes=True)
+
+    content = profile_path.read_text(encoding="utf-8")
+    assert result.changed is True
+    assert COMPLETION_MARKER_START in content
+    assert COMPLETION_MARKER_END in content
+    assert "uvpy _complete add" in content
+
+
+def test_install_completion_is_idempotent(tmp_path) -> None:
+    profile_path = tmp_path / ".bashrc"
+
+    first_result = install_completion(shell="bash", profile_path=profile_path, yes=True)
+    second_result = install_completion(
+        shell="bash",
+        profile_path=profile_path,
+        yes=True,
+    )
+
+    assert first_result.changed is True
+    assert second_result.changed is False
+
+
+def test_uvpy_init_updates_explicit_profile(capsys, tmp_path) -> None:
+    profile_path = tmp_path / "profile.ps1"
+
+    exit_code = uvpy_main(
+        ["init", "--shell", "powershell", "--profile", str(profile_path), "--yes"]
+    )
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "Shell profile updated." in output
+    assert "Restart your shell" in output
+    assert "uvpy completion powershell | Invoke-Expression" in profile_path.read_text(
+        encoding="utf-8"
+    )
+
+
+def test_uvpy_init_requires_yes_in_non_interactive_mode(capsys, tmp_path) -> None:
+    profile_path = tmp_path / "profile.ps1"
+
+    exit_code = uvpy_main(
+        ["init", "--shell", "powershell", "--profile", str(profile_path)]
+    )
+
+    output = capsys.readouterr().out
+    assert exit_code == 1
+    assert "Refusing to edit a shell profile without --yes." in output
+    assert not profile_path.exists()
