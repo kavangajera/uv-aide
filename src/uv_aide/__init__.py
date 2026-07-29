@@ -2,4 +2,4 @@
 
 from importlib.metadata import version
 
-__version__ = version("uv-aide")
+__version__ = version("uv-add-complete")

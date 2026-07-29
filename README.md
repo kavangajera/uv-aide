@@ -24,7 +24,7 @@ uv add fast<Tab> py<Tab>
 
 ```console
 uv sync
-uv run uv-aide suggest al
+uv run uvpy add al --list
 uv run uvpy init --shell powershell --dry-run
 uv run pytest
 uv run ruff check .
@@ -35,19 +35,19 @@ uv run ruff check .
 Show rich suggestions:
 
 ```console
-uv-aide suggest fast
+uvpy add fast --list
 ```
 
 Return package names for shell integrations:
 
 ```console
-uv-aide suggest fast --format names
+uvpy _complete add fast --format names
 ```
 
 Return structured output:
 
 ```console
-uv-aide suggest fast --format json
+uvpy _complete add fast --format json
 ```
 
 List the complete curated catalog:
