@@ -171,6 +171,24 @@ def test_uvpy_powershell_completion_format_returns_one_row_per_package(capsys) -
     ]
 
 
+def test_uvpy_fish_completion_format_returns_described_rows(capsys) -> None:
+    exit_code = uvpy_main(["_complete", "add", "py", "--format", "fish"])
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "pytest\ttesting: Testing framework" in output
+    assert "python-dotenv\tconfiguration: Loads environment variables" in output
+
+
+def test_uvpy_zsh_completion_format_returns_described_rows(capsys) -> None:
+    exit_code = uvpy_main(["_complete", "add", "py", "--format", "zsh"])
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "pytest:testing: Testing framework" in output
+    assert "python-dotenv:configuration: Loads environment variables" in output
+
+
 def test_uvpy_powershell_completion_registers_add_completer(capsys) -> None:
     exit_code = uvpy_main(["completion", "powershell"])
 

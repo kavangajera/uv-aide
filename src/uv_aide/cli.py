@@ -26,7 +26,7 @@ COMPACT_LAYOUT_THRESHOLD = 72
 MINIMUM_RENDER_WIDTH = 24
 COLUMN_GAP = "  "
 SELECTOR_FORMATS = ("selector", "table", "names", "json")
-COMPLETION_FORMATS = ("names", "json", "powershell")
+COMPLETION_FORMATS = ("names", "json", "powershell", "fish", "zsh")
 COMPLETION_PAGE_SIZE = 5
 SELECTOR_BLUE = "\033[38;5;39m"
 SELECTOR_BOLD = "\033[1m"
@@ -248,6 +248,26 @@ def render_powershell_completion_items(packages: Sequence[Package]) -> str:
         summary = package.summary.replace("\t", " ").replace("\n", " ")
         category = package.category.replace("\t", " ").replace("\n", " ")
         rows.append(f"{package.name}\t{category}\t{summary}")
+    return "\n".join(rows)
+
+
+def render_fish_completion_items(packages: Sequence[Package]) -> str:
+    """Render completion metadata in fish's completion format."""
+    rows: list[str] = []
+    for package in packages:
+        summary = package.summary.replace("\t", " ").replace("\n", " ")
+        category = package.category.replace("\t", " ").replace("\n", " ")
+        rows.append(f"{package.name}\t{category}: {summary}")
+    return "\n".join(rows)
+
+
+def render_zsh_completion_items(packages: Sequence[Package]) -> str:
+    """Render completion metadata as zsh word:description pairs."""
+    rows: list[str] = []
+    for package in packages:
+        summary = package.summary.replace("\n", " ").replace(":", "\\:")
+        category = package.category.replace("\n", " ").replace(":", "\\:")
+        rows.append(f"{package.name}:{category}: {summary}")
     return "\n".join(rows)
 
 
@@ -660,6 +680,12 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
         )
         if arguments.format == "powershell":
             print(render_powershell_completion_items(packages))
+            return 0
+        if arguments.format == "fish":
+            print(render_fish_completion_items(packages))
+            return 0
+        if arguments.format == "zsh":
+            print(render_zsh_completion_items(packages))
             return 0
         print(render_packages(packages, arguments.format))
         return 0

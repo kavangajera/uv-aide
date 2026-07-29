@@ -115,8 +115,8 @@ _uvpy_uv_completion() {
     fi
 
     local -a packages
-    packages=("${(@f)$(__UVPY_COMMAND__ _complete add "$PREFIX" --format names)}")
-    compadd -a packages
+    packages=("${(@f)$(__UVPY_COMMAND__ _complete add "$PREFIX" --format zsh)}")
+    _describe -t packages 'packages' packages
 }
 
 compdef _uvpy_uv_completion uv
@@ -135,7 +135,7 @@ function __uvpy_complete_add
         return
     end
 
-    __UVPY_COMMAND__ _complete add (commandline -ct) --format names
+    __UVPY_COMMAND__ _complete add (commandline -ct) --format fish
 end
 
 complete -c uv -f -a "(__uvpy_complete_add)"
@@ -228,7 +228,7 @@ function Invoke-UvpyTabUi {{
         if ($columns.Count -lt 3) {{
             continue
         }}
-        $icon = if ($index -eq $selectedIndex) {{ '●' }} else {{ ' ' }}
+        $icon = if ($index -eq $selectedIndex) {{ '>' }} else {{ ' ' }}
         $row = '  {{0}} {{1,-18}} {{2,-14}} {{3}}' -f (
             $icon,
             $columns[0],

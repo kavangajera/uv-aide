@@ -29,8 +29,13 @@ def test_render_shell_completion_supports_common_shells() -> None:
     assert "complete -F _uvpy_uv_completion uv" in (
         render_shell_completion("bash")
     )
-    assert "compdef _uvpy_uv_completion uv" in render_shell_completion("zsh")
-    assert "complete -c uv -f" in render_shell_completion("fish")
+    zsh_completion = render_shell_completion("zsh")
+    fish_completion = render_shell_completion("fish")
+    assert "--format zsh" in zsh_completion
+    assert "_describe -t packages 'packages' packages" in zsh_completion
+    assert "compdef _uvpy_uv_completion uv" in zsh_completion
+    assert "--format fish" in fish_completion
+    assert "complete -c uv -f" in fish_completion
 
 
 def test_install_completion_writes_managed_block(tmp_path) -> None:
@@ -77,6 +82,7 @@ def test_install_completion_can_enable_powershell_tab_ui(tmp_path) -> None:
     assert "Set-PSReadLineKeyHandler -Key Tab" in content
     assert "Invoke-UvpyTabUi" in content
     assert "PACKAGE             CATEGORY       DESCRIPTION" in content
+    assert "'>'" in content
 
 
 def test_install_completion_is_idempotent(tmp_path) -> None:
