@@ -7,19 +7,21 @@ from uv_aide.cli import main, render_package_selector, render_packages, uvpy_mai
 
 
 def test_suggest_table_explains_package(capsys) -> None:
-    exit_code = main(["suggest", "al"])
+    exit_code = main(["suggest", "langsmith"])
 
     output = capsys.readouterr().out
     assert exit_code == 0
-    assert "alembic" in output
-    assert "Database migration tooling" in output
+    assert "langsmith" in output
+    assert "observability" in output
+    assert "LangSmith" in output
+    assert "Observability and Evaluation Platform" in output
 
 
 def test_suggest_names_is_suitable_for_shell_completion(capsys) -> None:
     exit_code = main(["suggest", "sql", "--format", "names"])
 
     assert exit_code == 0
-    assert capsys.readouterr().out == "sqlalchemy\n"
+    assert capsys.readouterr().out == "sqlalchemy\nsqlglot\n"
 
 
 def test_suggest_json_returns_structured_metadata(capsys) -> None:
@@ -27,14 +29,16 @@ def test_suggest_json_returns_structured_metadata(capsys) -> None:
 
     output = json.loads(capsys.readouterr().out)
     assert exit_code == 0
-    assert output == [
-        {
-            "name": "fastapi",
-            "summary": "Modern API framework based on Python type hints.",
-            "category": "web",
-            "project_url": "https://pypi.org/project/fastapi/",
-        }
-    ]
+    assert output[0] == {
+        "name": "fastapi",
+        "summary": (
+            "FastAPI framework, high performance, easy to learn, fast to code, "
+            "ready for production"
+        ),
+        "category": "web",
+        "project_url": "https://pypi.org/project/fastapi/",
+    }
+    assert {package["name"] for package in output} == {"fastapi", "fastmcp"}
 
 
 def test_compact_output_wraps_every_line_to_terminal_width() -> None:
@@ -110,10 +114,10 @@ def test_uvpy_add_list_renders_matching_dependency_info(capsys) -> None:
 
     output = capsys.readouterr().out
     assert exit_code == 0
+    assert "pyarrow" in output
+    assert "pydantic-ai" in output
     assert "pydantic-settings" in output
-    assert "pytest" in output
-    assert "python-dotenv" in output
-    assert "Loads environment variables" in output
+    assert "AI Agent Framework" in output
 
 
 def test_uvpy_add_without_matches_reports_empty_result(capsys) -> None:
@@ -129,7 +133,13 @@ def test_uvpy_empty_completion_returns_first_five_packages(capsys) -> None:
 
     output = capsys.readouterr().out
     assert exit_code == 0
-    assert output == "aiosqlite\nalembic\nblack\ndjango\nfastapi\n"
+    assert output == (
+        "accelerate\n"
+        "adbc-driver-postgresql\n"
+        "adbc-driver-sqlite\n"
+        "adlfs\n"
+        "agno\n"
+    )
 
 
 def test_uvpy_completion_paginates_to_next_five_packages(capsys) -> None:
@@ -148,7 +158,13 @@ def test_uvpy_completion_paginates_to_next_five_packages(capsys) -> None:
 
     output = capsys.readouterr().out
     assert exit_code == 0
-    assert output == "flask\nhttpx\nmypy\nnumpy\npandas\n"
+    assert output == (
+        "aiodns\n"
+        "aiofiles\n"
+        "aiohttp\n"
+        "aiohttp-client-cache\n"
+        "aiosqlite\n"
+    )
 
 
 def test_uvpy_powershell_completion_format_returns_one_row_per_package(capsys) -> None:
@@ -159,15 +175,14 @@ def test_uvpy_powershell_completion_format_returns_one_row_per_package(capsys) -
     output = capsys.readouterr().out
     assert exit_code == 0
     assert output.splitlines() == [
+        "pyarrow\tdata\tPython library for Apache Arrow",
         (
-            "pydantic-settings\tconfiguration\tApplication settings management "
-            "powered by Pydantic."
+            "pyautogen\tai\tA programming framework for agentic AI. Proxy package "
+            "for autogen-agentchat."
         ),
-        "pytest\ttesting\tTesting framework for concise unit and integration tests.",
-        (
-            "python-dotenv\tconfiguration\tLoads environment variables from local "
-            ".env files."
-        ),
+        "pydantic\tdata\tData validation using Python type hints",
+        "pydantic-ai\tai\tAI Agent Framework, the Pydantic way",
+        "pydantic-settings\tconfiguration\tSettings management using Pydantic",
     ]
 
 
@@ -176,8 +191,8 @@ def test_uvpy_fish_completion_format_returns_described_rows(capsys) -> None:
 
     output = capsys.readouterr().out
     assert exit_code == 0
-    assert "pytest\ttesting: Testing framework" in output
-    assert "python-dotenv\tconfiguration: Loads environment variables" in output
+    assert "pydantic-ai\tai: AI Agent Framework" in output
+    assert "pydantic-settings\tconfiguration: Settings management" in output
 
 
 def test_uvpy_zsh_completion_format_returns_described_rows(capsys) -> None:
@@ -185,8 +200,8 @@ def test_uvpy_zsh_completion_format_returns_described_rows(capsys) -> None:
 
     output = capsys.readouterr().out
     assert exit_code == 0
-    assert "pytest:testing: Testing framework" in output
-    assert "python-dotenv:configuration: Loads environment variables" in output
+    assert "pydantic-ai:ai: AI Agent Framework" in output
+    assert "pydantic-settings:configuration: Settings management" in output
 
 
 def test_uvpy_powershell_completion_registers_add_completer(capsys) -> None:
