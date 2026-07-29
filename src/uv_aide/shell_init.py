@@ -29,7 +29,7 @@ def detect_shell(
     platform: str | None = None,
 ) -> str:
     """Detect the most likely interactive shell."""
-    environment = env or os.environ
+    environment = os.environ if env is None else env
     platform_name = platform or sys.platform
 
     shell = Path(environment.get("SHELL", "")).name.lower()
