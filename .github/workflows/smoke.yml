@@ -65,6 +65,6 @@ jobs:
           if ($matches.Count -lt 3) {
             throw "Expected at least 3 PowerShell completion matches."
           }
-          if ($matches[0].ListItemText -notmatch 'configuration|testing') {
+          if ($matches[0].ListItemText -notmatch 'data|ai|configuration') {
             throw "Expected completion list text to include package info."
           }

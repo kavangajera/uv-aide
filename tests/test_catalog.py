@@ -14,7 +14,7 @@ from uv_aide.catalog import (
 def test_catalog_contains_curated_package_metadata() -> None:
     packages = load_catalog()
 
-    assert 10 <= len(packages) <= 20
+    assert len(packages) >= 1500
     assert all(package.summary for package in packages)
     assert all(package.category for package in packages)
     assert all(package.project_url.startswith("https://") for package in packages)
@@ -25,7 +25,10 @@ def test_suggest_packages_matches_normalized_prefix() -> None:
 
     suggestions = suggest_packages("PYDANTIC_", packages=packages)
 
-    assert [package.name for package in suggestions] == ["pydantic-settings"]
+    assert [package.name for package in suggestions] == [
+        "pydantic-ai",
+        "pydantic-settings",
+    ]
 
 
 def test_suggest_packages_respects_limit() -> None:
