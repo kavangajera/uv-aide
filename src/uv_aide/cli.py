@@ -1094,12 +1094,12 @@ def render_package_selector(
 
     if search_focused:
         if ai_enabled is not None or rag_enabled is not None:
-            footer_hints = ("↵ SEARCH", "^A AI", "^G RAG", "ESC")
+            footer_hints = ("↵ SEARCH", "^A AI", "^R RAG", "ESC")
         else:
             footer_hints = ("TYPE QUERY", "↵ AI SEARCH", "ESC BROWSE")
     elif show_ai_hint or is_ai_mode:
         if ai_enabled is not None or rag_enabled is not None:
-            footer_hints = ("/ SEARCH", "^A AI", "^G RAG", "↵ LOCK")
+            footer_hints = ("/ SEARCH", "^A AI", "^R RAG", "↵ LOCK")
         else:
             footer_hints = ("/ SEARCH", "↑/↓ NAV", "↵ LOCK")
     else:
@@ -1466,7 +1466,7 @@ def select_package(
                 current_meta = f"Switched: {mode_state}"
                 draw()
                 continue
-            if key == "\x07" and enable_ai_search:
+            if key == "\x12" and enable_ai_search:
                 rag_on = not rag_on
                 last_ai_query = ""
                 rag_state = "RAG ON (bge-small)" if rag_on else "RAG OFF"

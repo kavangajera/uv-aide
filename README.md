@@ -46,14 +46,14 @@ User intent → _SearchIndex (0.3ms) + optional BAAI/bge-small-en-v1.5 cosine RA
 ### Global install (core, zero deps)
 
 ```console
-uv tool install --force --refresh-package uv-add-complete "uv-add-complete==0.2.1"
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete==0.2.2"
 uvpy init --yes
 ```
 
 ### With semantic cosine RAG (`--rag`)
 
 ```console
-uv tool install --force --refresh-package uv-add-complete "uv-add-complete[rag]==0.2.1"
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete[rag]==0.2.2"
 uvpy init --yes
 ```
 
@@ -88,7 +88,7 @@ uvpy init --yes --no-tab-ui                               # Plain native complet
 | `Home` / `End` | Jump to first / last target |
 | `/` | Focus `◈ AI SEARCH ▸` bar (no table flicker while typing) |
 | `Ctrl-A` | Toggle **`[ AI:ON ]`** / **`[ AI:OFF ]`** live inside the HUD |
-| `Ctrl-G` | Toggle **`[ RAG:ON ]`** / **`[ RAG:OFF ]`** (`bge-small`) live inside the HUD |
+| `Ctrl-R` | Toggle **`[ RAG:ON ]`** / **`[ RAG:OFF ]`** (`bge-small`) live inside the HUD |
 | `Enter` | Run search (when editing) or lock `uv add <pkg>` |
 | `Esc` / `q` / `Ctrl-C` | Unfocus search bar or abort cleanly |
 

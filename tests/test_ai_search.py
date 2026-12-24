@@ -274,7 +274,7 @@ def test_selector_renders_ai_and_rag_toggle_switches() -> None:
     assert "[ AI:ON ]" in output_on
     assert "[ RAG:ON ]" in output_on
     assert "^A AI" in output_on
-    assert "^G RAG" in output_on
+    assert "^R RAG" in output_on
     assert "[ AI:OFF ]" in output_off
     assert "[ RAG:OFF ]" in output_off
 
