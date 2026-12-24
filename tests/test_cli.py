@@ -2,8 +2,8 @@
 
 import json
 import os
-import pty
-import termios
+
+import pytest
 
 from uv_aide.catalog import Package
 from uv_aide.cli import (
@@ -166,7 +166,9 @@ def test_selector_highlights_selected_package_with_tactical_green_hud() -> None:
 
 
 def test_read_posix_key_handles_csi_ss3_tab_and_bare_escape() -> None:
-    import tty
+    pty = pytest.importorskip("pty")
+    termios = pytest.importorskip("termios")
+    tty = pytest.importorskip("tty")
 
     sequences = [
         (b"\x1b[B", "down"),
