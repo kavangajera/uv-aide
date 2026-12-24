@@ -8,13 +8,18 @@ import os
 import re
 import select
 import shutil
+import signal
+import subprocess
 import sys
 import textwrap
+import threading
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
 from uv_aide import __version__
+from uv_aide.ai_search import DEFAULT_AI_LIMIT, ai_search_packages, format_popularity
 from uv_aide.catalog import (
     DEFAULT_RESULT_LIMIT,
     Package,
@@ -22,6 +27,17 @@ from uv_aide.catalog import (
     suggest_packages,
 )
 from uv_aide.shell_init import SUPPORTED_SHELLS, detect_shell, install_completion
+from uv_aide.system_check import (
+    DEFAULT_AI_BASE_URL,
+    DEFAULT_AI_MODEL,
+    DEFAULT_AI_PORT,
+    EligibilityReport,
+    check_server_online,
+    detect_system_specs,
+    evaluate_eligibility,
+    server_log_path,
+    server_pid_path,
+)
 
 OUTPUT_FORMATS = ("table", "names", "json")
 COMPACT_LAYOUT_THRESHOLD = 72
@@ -38,6 +54,9 @@ HUD_TITLE = "\033[1;38;5;120m"
 HUD_ACCENT = "\033[38;5;143m"
 HUD_NAME = "\033[1;38;5;114m"
 HUD_TEXT = "\033[38;5;108m"
+HUD_AI_ICON = "\033[1;38;5;44m"
+HUD_AI_QUERY = "\033[1;38;5;156m"
+HUD_WARN = "\033[38;5;203m"
 HUD_SELECTED_BG = "\033[48;5;22m"
 HUD_SELECTED_FG = "\033[48;5;22;1;38;5;120m"
 HUD_SELECTED_TEXT = "\033[22;48;5;22;38;5;150m"
@@ -262,6 +281,114 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         type=positive_integer,
         default=COMPLETION_PAGE_SIZE,
         help=argparse.SUPPRESS,
+    )
+
+    ai_parser = subparsers.add_parser(
+        "ai",
+        help="AI-assisted dependency search and local MLX server controls.",
+    )
+    ai_subparsers = ai_parser.add_subparsers(dest="ai_command", required=True)
+
+    ai_status_parser = ai_subparsers.add_parser(
+        "status",
+        help="Check hardware specs, 16GB RAM gate, and AI server status.",
+    )
+    ai_status_parser.add_argument(
+        "--base-url",
+        default=os.environ.get("UVPY_AI_URL", DEFAULT_AI_BASE_URL),
+        help="OpenAI-compatible server base URL.",
+    )
+    ai_status_parser.add_argument(
+        "--model",
+        default=os.environ.get("UVPY_AI_MODEL", DEFAULT_AI_MODEL),
+        help="Model identifier to check/launch.",
+    )
+
+    ai_start_parser = ai_subparsers.add_parser(
+        "start",
+        help="Verify specs and start the local mlx_lm.server.",
+    )
+    ai_start_parser.add_argument(
+        "--model",
+        default=os.environ.get("UVPY_AI_MODEL", DEFAULT_AI_MODEL),
+        help=f"MLX model to serve (default: {DEFAULT_AI_MODEL}).",
+    )
+    ai_start_parser.add_argument(
+        "--port",
+        type=positive_integer,
+        default=DEFAULT_AI_PORT,
+        help=f"Local port for mlx_lm.server (default: {DEFAULT_AI_PORT}).",
+    )
+    ai_start_parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Allow installing mlx-lm without prompting when eligible.",
+    )
+    ai_start_parser.add_argument(
+        "--no-thinking",
+        action="store_true",
+        help="Start mlx_lm.server with enable_thinking set to false.",
+    )
+    ai_start_parser.add_argument(
+        "--no-wait",
+        action="store_true",
+        help="Return immediately without waiting for the server health check.",
+    )
+
+    ai_subparsers.add_parser(
+        "stop",
+        help="Stop the mlx_lm.server started by uvpy.",
+    )
+
+    ai_search_parser = ai_subparsers.add_parser(
+        "search",
+        help="Search the top 5 relevant packages using AI + fast catalog tools.",
+    )
+    ai_search_parser.add_argument(
+        "query",
+        nargs="*",
+        help="Natural-language dependency intent (prompts if omitted).",
+    )
+    ai_search_parser.add_argument(
+        "--limit",
+        type=positive_integer,
+        default=DEFAULT_AI_LIMIT,
+        help=f"Maximum recommendations (default: {DEFAULT_AI_LIMIT}).",
+    )
+    ai_search_parser.add_argument(
+        "--base-url",
+        default=os.environ.get("UVPY_AI_URL", DEFAULT_AI_BASE_URL),
+        help="OpenAI-compatible server base URL.",
+    )
+    ai_search_parser.add_argument(
+        "--model",
+        default=os.environ.get("UVPY_AI_MODEL", DEFAULT_AI_MODEL),
+        help="Model identifier to send in requests.",
+    )
+    ai_search_parser.add_argument(
+        "--think",
+        action="store_true",
+        help="Enable Qwen thinking mode (slower, deeper reasoning).",
+    )
+    ai_search_parser.add_argument(
+        "--rag",
+        action="store_true",
+        help="Use semantic cosine RAG (BAAI/bge-small-en-v1.5 via fastembed).",
+    )
+    ai_search_parser.add_argument(
+        "--no-ai",
+        action="store_true",
+        help="Skip the LLM and run offline hybrid search only.",
+    )
+    ai_search_parser.add_argument(
+        "--list",
+        action="store_true",
+        help="Print results as a static tactical table instead of picker.",
+    )
+    ai_search_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print structured JSON output.",
     )
 
     return parser
@@ -755,66 +882,164 @@ def render_package_selector(
     terminal_width: int | None = None,
     query: str = "",
     color: bool | None = None,
+    ai_query: str | None = None,
+    ai_badge: str = "",
+    meta_line: str = "",
+    reasons: dict[str, str] | None = None,
+    search_text: str | None = None,
+    search_focused: bool = False,
+    loader_text: str = "",
+    show_ai_hint: bool = False,
 ) -> str:
     """Render a tactical olive/phosphor-green interactive package picker."""
-    if not packages:
-        return "No matching curated packages found."
-
     use_color = ("NO_COLOR" not in os.environ) if color is None else color
     width = terminal_width or shutil.get_terminal_size(fallback=(96, 24)).columns
     width = max(width, MINIMUM_RENDER_WIDTH)
     if terminal_width is None:
         width = min(width, MAX_RENDER_WIDTH)
-    selected_index = max(0, min(selected_index, len(packages) - 1))
 
+    if not packages and ai_query is None and search_text is None and not loader_text:
+        return "No matching curated packages found."
+
+    is_ai_mode = ai_query is not None or search_text is not None
+    bar_value = search_text if search_text is not None else (ai_query or "")
+    title = "UV-AIDE // AI RADAR" if is_ai_mode else "UV-AIDE // PKG RADAR"
     badges = [format_target_count(len(packages))]
-    if query:
+    if is_ai_mode and ai_badge:
+        badges.insert(0, ai_badge)
+    elif query and not is_ai_mode:
         badges.insert(0, f"Q: {query}")
 
-    position = f"{selected_index + 1:02d}/{len(packages):02d}"
-    lines = [format_hud_top(width, "UV-AIDE // PKG RADAR", badges, color=use_color)]
+    position = (
+        f"{selected_index + 1:02d}/{len(packages):02d}"
+        if packages
+        else "00/00"
+    )
+    if packages:
+        selected_index = max(0, min(selected_index, len(packages) - 1))
 
-    if width < COMPACT_LAYOUT_THRESHOLD:
-        lines.extend(
-            render_compact_selector(
-                packages,
-                selected_index,
-                width,
-                color=use_color,
-            )
-        )
-    else:
-        lines.extend(
-            render_selector_table(
-                packages,
-                selected_index,
-                width,
-                color=use_color,
-            )
-        )
+    lines = [format_hud_top(width, title, badges, color=use_color)]
 
-    active = packages[selected_index]
     inner_width = max(width - 4, 1)
-    url_short = active.project_url.removeprefix("https://")
-    cmd_text = f"CMD: uv add {active.name}"
-    if len(cmd_text) + 5 + len(url_short) <= inner_width:
+    if is_ai_mode:
+        cursor = "█" if search_focused else ""
+        label_word = "AI SEARCH"
+        prompt_plain = f"◈ {label_word} ▸ "
+        max_q = max(inner_width - len(prompt_plain) - len(cursor), 1)
+        if len(bar_value) <= max_q:
+            shown_q = bar_value
+        else:
+            shown_q = f"…{bar_value[-(max_q - 1):]}"
+        if not bar_value and not search_focused:
+            hint_q = "press / to search..."
+            shown_q = clamp_text(hint_q, max_q)
+            q_color = HUD_TEXT
+        else:
+            q_color = HUD_AI_QUERY
         if use_color:
-            preview = (
-                f"{paint(cmd_text, HUD_TITLE, True)}"
-                f"{paint('  ·  ', HUD_BORDER, True)}"
-                f"{paint(url_short, HUD_TEXT, True)}"
+            search_bar = (
+                f"{paint('◈', HUD_AI_ICON, True)} "
+                f"{paint(label_word, HUD_TITLE, True)} "
+                f"{paint('▸', HUD_ACCENT, True)} "
+                f"{paint(shown_q, q_color, True)}"
+                f"{paint(cursor, HUD_TITLE, True)}"
             )
         else:
-            preview = f"{cmd_text}  ·  {url_short}"
+            search_bar = f"{prompt_plain}{shown_q}{cursor}"
+        lines.append(format_hud_row(search_bar, width, color=use_color))
+        lines.append(format_hud_divider(width, color=use_color))
+
+    if loader_text:
+        lines.append(
+            format_hud_row(
+                paint(clamp_text(loader_text, inner_width), HUD_TITLE, use_color)
+                if not use_color
+                else loader_text,
+                width,
+                color=use_color,
+            )
+        )
+        lines.append(format_hud_divider(width, color=use_color))
+
+    if packages:
+        if width < COMPACT_LAYOUT_THRESHOLD:
+            lines.extend(
+                render_compact_selector(
+                    packages,
+                    selected_index,
+                    width,
+                    color=use_color,
+                )
+            )
+        else:
+            lines.extend(
+                render_selector_table(
+                    packages,
+                    selected_index,
+                    width,
+                    color=use_color,
+                )
+            )
     else:
-        preview = paint(clamp_text(cmd_text, inner_width), HUD_TITLE, use_color)
+        empty_msg = (
+            "Type what you need and press Enter to run AI search."
+            if search_focused
+            else "No matching packages — press / to search or refine query."
+        )
+        lines.append(
+            format_hud_row(
+                paint(clamp_text(empty_msg, inner_width), HUD_TEXT, use_color),
+                width,
+                color=use_color,
+            )
+        )
+
+    if packages:
+        active = packages[selected_index]
+        reason = reasons.get(active.name, "") if reasons else ""
+        pop_text = format_popularity(active)
+        url_short = active.project_url.removeprefix("https://")
+        cmd_text = f"CMD: uv add {active.name}"
+        if pop_text:
+            cmd_text = f"{cmd_text}  {pop_text}"
+        if reason:
+            right_info = clamp_text(reason, max(inner_width - len(cmd_text) - 5, 1))
+        elif meta_line:
+            right_info = clamp_text(meta_line, max(inner_width - len(cmd_text) - 5, 1))
+        else:
+            right_info = url_short
+
+        if right_info and len(cmd_text) + 5 + len(right_info) <= inner_width:
+            if use_color:
+                preview = (
+                    f"{paint(cmd_text, HUD_TITLE, True)}"
+                    f"{paint('  ·  ', HUD_BORDER, True)}"
+                    f"{paint(right_info, HUD_TEXT, True)}"
+                )
+            else:
+                preview = f"{cmd_text}  ·  {right_info}"
+        else:
+            preview = paint(clamp_text(cmd_text, inner_width), HUD_TITLE, use_color)
+    else:
+        preview = paint(
+            clamp_text(meta_line or "Ready for search.", inner_width),
+            HUD_TEXT,
+            use_color,
+        )
+
+    if search_focused:
+        footer_hints = ("TYPE QUERY", "↵ AI SEARCH", "ESC BROWSE")
+    elif show_ai_hint or is_ai_mode:
+        footer_hints = ("/ SEARCH", "↑/↓ NAV", "↵ LOCK")
+    else:
+        footer_hints = ("↑/↓/TAB NAV", "↵ LOCK", "ESC ABORT")
 
     lines.append(format_hud_divider(width, color=use_color))
     lines.append(format_hud_row(preview, width, color=use_color))
     lines.append(
         format_hud_bottom(
             width,
-            ("↑/↓/TAB NAV", "↵ LOCK", "ESC ABORT"),
+            footer_hints,
             position,
             color=use_color,
         )
@@ -981,25 +1206,111 @@ def render_selector_table(
     return lines
 
 
+def _run_inline_ai_search(
+    search_query: str,
+    *,
+    limit: int,
+    base_url: str,
+    model: str,
+    enable_thinking: bool,
+    allow_ai: bool,
+    use_rag: bool = False,
+    draw_fn,
+) -> tuple[tuple[Package, ...], str, str, dict[str, str]]:
+    """Run AI search in a worker thread while animating the in-HUD loader."""
+    loader = TacticalLoader("INITIALIZING AI RADAR", enabled=False)
+    holder: dict[str, object] = {}
+    done = threading.Event()
+
+    def worker() -> None:
+        try:
+            holder["result"] = ai_search_packages(
+                search_query,
+                limit=limit,
+                base_url=base_url,
+                model=model,
+                enable_thinking=enable_thinking,
+                allow_ai=allow_ai,
+                use_rag=use_rag,
+                timeout=120.0 if enable_thinking else 30.0,
+                on_progress=loader.update,
+            )
+        finally:
+            done.set()
+
+    thread = threading.Thread(target=worker, daemon=True)
+    start_t = time.monotonic()
+    frame_idx = 0
+    thread.start()
+    while not done.wait(0.08):
+        elapsed = time.monotonic() - start_t
+        draw_fn(loader.format_frame(frame_idx, elapsed))
+        frame_idx += 1
+    thread.join(timeout=1.0)
+
+    result = holder["result"]
+    badge_map = {"ai": "◈ AI LIVE", "rag": "◈ RAG", "hybrid": "◈ HYBRID"}
+    badge = badge_map.get(result.mode, "◈ HYBRID")
+    elapsed_s = f"{result.elapsed_ms / 1000:.1f}s"
+    tools_str = f"TOOLS: {','.join(dict.fromkeys(result.tool_calls))}"
+    meta = (
+        f"{result.note}  ·  {elapsed_s}"
+        if result.note
+        else f"{tools_str}  ·  {elapsed_s}"
+    )
+    return result.packages, badge, meta, result.reasons
+
+
 def select_package(
     packages: Sequence[Package],
     *,
     query: str = "",
     input_stream: TextIO = sys.stdin,
     output_stream: TextIO = sys.stdout,
+    ai_query: str | None = None,
+    ai_badge: str = "",
+    meta_line: str = "",
+    reasons: dict[str, str] | None = None,
+    start_in_search: bool = False,
+    enable_ai_search: bool = True,
+    ai_limit: int = DEFAULT_AI_LIMIT,
+    base_url: str = DEFAULT_AI_BASE_URL,
+    model: str = DEFAULT_AI_MODEL,
+    enable_thinking: bool = False,
+    allow_ai: bool = True,
+    use_rag: bool = False,
 ) -> Package | None:
-    """Let the developer choose a package in the tactical terminal HUD."""
-    if not packages:
+    """Let the developer search and choose a package in the tactical HUD."""
+    current_packages = list(packages)
+    if not current_packages and not start_in_search:
         return None
 
     selected_index = 0
+    search_text = ai_query if ai_query is not None else query
+    search_focused = start_in_search
+    current_badge = ai_badge or ("◈ SEARCH" if enable_ai_search else "")
+    current_meta = meta_line
+    current_reasons = dict(reasons) if reasons else {}
+    last_ai_query = (ai_query or "").strip() if ai_query is not None else ""
     use_alt_screen = bool(getattr(output_stream, "isatty", lambda: False)())
     is_posix_tty = os.name != "nt" and bool(
         getattr(input_stream, "isatty", lambda: False)()
     )
 
-    def draw() -> None:
-        rendered = render_package_selector(packages, selected_index, query=query)
+    def draw(loader_text: str = "") -> None:
+        rendered = render_package_selector(
+            current_packages,
+            selected_index,
+            query=query,
+            ai_query=search_text if (start_in_search or ai_query is not None) else None,
+            ai_badge=current_badge,
+            meta_line=current_meta,
+            reasons=current_reasons,
+            search_text=search_text if (enable_ai_search or search_focused) else None,
+            search_focused=search_focused,
+            loader_text=loader_text,
+            show_ai_hint=enable_ai_search,
+        )
         if use_alt_screen:
             output_stream.write("\033[H\033[J")
             output_stream.write(rendered.replace("\n", "\r\n"))
@@ -1007,6 +1318,30 @@ def select_package(
             output_stream.write(SELECTOR_CLEAR_SCREEN)
             output_stream.write(rendered)
         output_stream.flush()
+
+    def trigger_ai() -> None:
+        nonlocal current_packages, selected_index, current_badge
+        nonlocal current_meta, current_reasons, last_ai_query, search_focused
+        q = search_text.strip()
+        if not q:
+            return
+        pkgs, badge, meta, new_reasons = _run_inline_ai_search(
+            q,
+            limit=ai_limit,
+            base_url=base_url,
+            model=model,
+            enable_thinking=enable_thinking,
+            allow_ai=allow_ai,
+            use_rag=use_rag,
+            draw_fn=draw,
+        )
+        current_packages = list(pkgs)
+        selected_index = 0
+        current_badge = badge
+        current_meta = meta
+        current_reasons = new_reasons
+        last_ai_query = q
+        search_focused = False
 
     old_settings = None
     file_descriptor = None
@@ -1026,18 +1361,69 @@ def select_package(
 
         while True:
             key = read_key(input_stream, manage_tty=not is_posix_tty)
-            if key in {"enter", "\n", "\r"}:
-                return packages[selected_index]
-            if key in {"escape", "\x03", "q"}:
+            if key == "\x03":
                 return None
-            if key in {"up", "k"}:
-                selected_index = (selected_index - 1) % len(packages)
-            elif key in {"down", "j"}:
-                selected_index = (selected_index + 1) % len(packages)
-            elif key == "home":
+
+            if key == "up":
+                if current_packages:
+                    selected_index = (selected_index - 1) % len(current_packages)
+                draw()
+                continue
+            if key == "down":
+                if current_packages:
+                    selected_index = (selected_index + 1) % len(current_packages)
+                draw()
+                continue
+            if key == "home":
                 selected_index = 0
-            elif key == "end":
-                selected_index = len(packages) - 1
+                draw()
+                continue
+            if key == "end":
+                if current_packages:
+                    selected_index = len(current_packages) - 1
+                draw()
+                continue
+
+            if key == "\x01" and enable_ai_search:
+                trigger_ai()
+                draw()
+                continue
+
+            if search_focused:
+                if key == "escape":
+                    search_focused = False
+                elif key in {"enter", "\n", "\r"}:
+                    if enable_ai_search and search_text.strip() and (
+                        search_text.strip() != last_ai_query
+                    ):
+                        trigger_ai()
+                    else:
+                        search_focused = False
+                elif key in {"\x7f", "\x08"}:
+                    search_text = search_text[:-1]
+                elif key == "\x15":
+                    search_text = ""
+                elif len(key) == 1 and key.isprintable():
+                    search_text += key
+                else:
+                    continue
+                draw()
+                continue
+
+            if key in {"escape", "q"}:
+                return None
+            if key in {"enter", "\n", "\r"}:
+                return current_packages[selected_index] if current_packages else None
+            if key == "/" and enable_ai_search:
+                search_focused = True
+                draw()
+                continue
+            if key == "k":
+                if current_packages:
+                    selected_index = (selected_index - 1) % len(current_packages)
+            elif key == "j":
+                if current_packages:
+                    selected_index = (selected_index + 1) % len(current_packages)
             else:
                 continue
             draw()
@@ -1152,10 +1538,409 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+RADAR_SPINNER_FRAMES = ("◐", "◓", "◑", "◒")
+RADAR_SWEEP_FRAMES = (
+    "■□□□□□",
+    "■■□□□□",
+    "□■■□□□",
+    "□□■■□□",
+    "□□□■■□",
+    "□□□□■■",
+    "□□□□□■",
+    "□□□□■■",
+    "□□□■■□",
+    "□□■■□□",
+    "□■■□□□",
+    "■■□□□□",
+)
+
+
+class TacticalLoader:
+    """Single-line animated phosphor-green radar loader for long AI operations."""
+
+    def __init__(
+        self,
+        initial_stage: str,
+        *,
+        enabled: bool | None = None,
+        stream: TextIO | None = None,
+        interval: float = 0.08,
+    ) -> None:
+        self._stream = sys.stdout if stream is None else stream
+        self._enabled = (
+            bool(getattr(self._stream, "isatty", lambda: False)())
+            if enabled is None
+            else enabled
+        )
+        self._color = should_use_color(stream=self._stream)
+        self._interval = interval
+        self._stage = initial_stage
+        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._start_time = 0.0
+        self._frame = 0
+
+    def update(self, stage: str) -> None:
+        """Update the live stage message shown beside the radar sweep."""
+        with self._lock:
+            self._stage = stage
+
+    def format_frame(self, frame_index: int, elapsed_s: float) -> str:
+        """Format one tactical loader frame clipped safely to terminal width."""
+        spin = RADAR_SPINNER_FRAMES[frame_index % len(RADAR_SPINNER_FRAMES)]
+        sweep = RADAR_SWEEP_FRAMES[frame_index % len(RADAR_SWEEP_FRAMES)]
+        timer = f"{elapsed_s:04.1f}s"
+        with self._lock:
+            stage = self._stage
+
+        width = shutil.get_terminal_size(fallback=(88, 24)).columns
+        # Reserve space for borders, logo, spinner, sweep, and timer
+        overhead = 36
+        max_stage = max(width - overhead, 10)
+        stage_text = clamp_text(stage, max_stage)
+
+        if not self._color:
+            return f"[ ◈ AI RADAR ] {spin} [{sweep}] {stage_text} [{timer}]"
+
+        return (
+            f"{paint('[ ', HUD_BORDER, True)}"
+            f"{paint('◈', HUD_AI_ICON, True)} "
+            f"{paint('AI RADAR', HUD_TITLE, True)}"
+            f"{paint(' ]', HUD_BORDER, True)} "
+            f"{paint(spin, HUD_TITLE, True)} "
+            f"{paint('[', HUD_BORDER, True)}"
+            f"{paint(sweep, HUD_NAME, True)}"
+            f"{paint(']', HUD_BORDER, True)} "
+            f"{paint(stage_text, HUD_ACCENT, True)} "
+            f"{paint('[ ', HUD_BORDER, True)}"
+            f"{paint(timer, HUD_AI_QUERY, True)}"
+            f"{paint(' ]', HUD_BORDER, True)}"
+        )
+
+    def _run(self) -> None:
+        while not self._stop_event.is_set():
+            elapsed = time.monotonic() - self._start_time
+            line = self.format_frame(self._frame, elapsed)
+            self._stream.write(f"\r\033[2K{line}")
+            self._stream.flush()
+            self._frame += 1
+            self._stop_event.wait(self._interval)
+
+    def __enter__(self) -> TacticalLoader:
+        if not self._enabled:
+            return self
+        self._start_time = time.monotonic()
+        self._stream.write("\033[?25l")
+        self._stream.flush()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        if not self._enabled:
+            return
+        self._stop_event.set()
+        if self._thread is not None:
+            self._thread.join(timeout=1.0)
+        self._stream.write("\r\033[2K\033[?25h")
+        self._stream.flush()
+
+
+def render_ai_status(
+    report: EligibilityReport,
+    *,
+    model: str = DEFAULT_AI_MODEL,
+    base_url: str = DEFAULT_AI_BASE_URL,
+    terminal_width: int | None = None,
+    color: bool | None = None,
+) -> str:
+    """Render hardware eligibility and local AI server status in the HUD."""
+    use_color = should_use_color(color)
+    width = terminal_width or shutil.get_terminal_size(fallback=(84, 24)).columns
+    width = max(min(width, MAX_RENDER_WIDTH), 64)
+    specs = report.specs
+
+    gate_label = "ELIGIBLE" if report.eligible_for_local_model else "BLOCKED"
+    rows = [
+        ("PLATFORM", f"{specs.os_name} / {specs.arch}"),
+        ("RAM", f"{specs.ram_gb:.1f} GB (gate: >= 16 GB)"),
+        ("FREE DISK", f"{specs.free_disk_gb:.1f} GB (gate: >= 10 GB)"),
+        ("MLX SERVER", specs.mlx_server_path or "not installed"),
+        ("ENDPOINT", f"{base_url} ({'ONLINE' if specs.server_online else 'OFFLINE'})"),
+        ("MODEL", model),
+    ]
+    lines = [
+        format_hud_top(
+            width,
+            "UV-AIDE // AI SYSTEM CHECK",
+            [gate_label],
+            color=use_color,
+        )
+    ]
+    for label, value in rows:
+        key_text = paint(f"{label:<12}", HUD_ACCENT, use_color)
+        val_color = HUD_TITLE if value.endswith("ONLINE)") else HUD_TEXT
+        if label == "MLX SERVER" and specs.mlx_server_path is None:
+            val_color = HUD_WARN
+        val_text = paint(clamp_text(value, max(width - 18, 12)), val_color, use_color)
+        lines.append(format_hud_row(f"{key_text}  {val_text}", width, color=use_color))
+
+    if report.reasons:
+        lines.append(format_hud_divider(width, color=use_color))
+        for reason in report.reasons:
+            lines.append(
+                format_hud_row(
+                    paint(clamp_text(reason, width - 4), HUD_WARN, use_color),
+                    width,
+                    color=use_color,
+                )
+            )
+
+    lines.append(format_hud_divider(width, color=use_color))
+    lines.append(
+        format_hud_row(
+            paint(
+                clamp_text(report.recommended_action, width - 4),
+                HUD_TITLE if report.eligible_for_local_model else HUD_ACCENT,
+                use_color,
+            ),
+            width,
+            color=use_color,
+        )
+    )
+    lines.append(
+        format_hud_bottom(width, ("uvpy ai search",), gate_label, color=use_color)
+    )
+    return "\n".join(lines)
+
+
+def handle_ai_command(arguments: argparse.Namespace) -> int:
+    """Dispatch uvpy ai subcommands."""
+    if arguments.ai_command == "status":
+        specs = detect_system_specs(base_url=arguments.base_url)
+        report = evaluate_eligibility(specs, model=arguments.model)
+        print(
+            render_ai_status(
+                report,
+                model=arguments.model,
+                base_url=arguments.base_url,
+            )
+        )
+        return 0 if (report.eligible_for_local_model or specs.server_online) else 1
+
+    if arguments.ai_command == "stop":
+        pid_file = server_pid_path()
+        if not pid_file.exists():
+            print("No managed mlx_lm.server PID file found.")
+            return 0
+        try:
+            pid = int(pid_file.read_text(encoding="utf-8").strip())
+            os.kill(pid, signal.SIGTERM)
+            print(f"Stopped managed mlx_lm.server (PID {pid}).")
+        except (ValueError, ProcessLookupError):
+            print("Managed mlx_lm.server process was already stopped.")
+        except PermissionError:
+            print("Permission denied while stopping managed mlx_lm.server.")
+            return 1
+        finally:
+            pid_file.unlink(missing_ok=True)
+        return 0
+
+    if arguments.ai_command == "start":
+        base_url = f"http://127.0.0.1:{arguments.port}"
+        specs = detect_system_specs(base_url=base_url)
+        report = evaluate_eligibility(specs, model=arguments.model)
+        print(render_ai_status(report, model=arguments.model, base_url=base_url))
+
+        if specs.server_online:
+            return 0
+        if not report.eligible_for_local_model:
+            return 1
+
+        mlx_bin = specs.mlx_server_path
+        if mlx_bin is None:
+            if not arguments.yes:
+                if not sys.stdin.isatty():
+                    print("Refusing to install mlx-lm without --yes.")
+                    return 1
+                answer = input("Install mlx-lm via uv tool install mlx-lm? [y/N] ")
+                if answer.strip().lower() not in {"y", "yes"}:
+                    print("Cancelled.")
+                    return 1
+            install = subprocess.run(["uv", "tool", "install", "mlx-lm"], check=False)
+            if install.returncode != 0:
+                return install.returncode
+            mlx_bin = shutil.which("mlx_lm.server")
+            if mlx_bin is None:
+                print("mlx_lm.server not found on PATH after installation.")
+                return 1
+
+        log_file = server_log_path()
+        pid_file = server_pid_path()
+        log_file.parent.mkdir(parents=True, exist_ok=True)
+        thinking_flag = "false" if arguments.no_thinking else "true"
+        command = [
+            mlx_bin,
+            "--model",
+            arguments.model,
+            "--port",
+            str(arguments.port),
+            "--chat-template-args",
+            json.dumps({"enable_thinking": thinking_flag == "true"}),
+        ]
+        with log_file.open("ab") as log_handle:
+            process = subprocess.Popen(
+                command,
+                stdout=log_handle,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        pid_file.write_text(str(process.pid), encoding="utf-8")
+        print(f"Launched mlx_lm.server (PID {process.pid}). Log: {log_file}")
+        if arguments.no_wait:
+            return 0
+
+        short_model = arguments.model.split("/")[-1]
+        with TacticalLoader(f"LOADING {short_model} :{arguments.port}") as loader:
+            for _ in range(60):
+                if process.poll() is not None:
+                    loader.update("SERVER EXITED EARLY")
+                    break
+                if check_server_online(base_url, timeout=0.5):
+                    badge = paint("◈ AI ONLINE", HUD_TITLE, should_use_color())
+                    print(f"\r\033[2K{badge} at {base_url}")
+                    return 0
+                time.sleep(0.8)
+        if process.poll() is not None:
+            print(f"Server exited early. Check log: {log_file}")
+            return 1
+        print(f"Still loading model in background. Check log: {log_file}")
+        return 0
+
+    # ai search
+    query_text = " ".join(arguments.query).strip()
+    is_tty = sys.stdin.isatty() and sys.stdout.isatty()
+
+    if not query_text and is_tty and not arguments.json and not arguments.list:
+        initial_pkgs = suggest_packages("", limit=arguments.limit)
+        selected_package = select_package(
+            initial_pkgs,
+            ai_query="",
+            ai_badge="◈ AI READY",
+            meta_line="Type what you need and press Enter for AI search",
+            start_in_search=True,
+            enable_ai_search=True,
+            ai_limit=arguments.limit,
+            base_url=arguments.base_url,
+            model=arguments.model,
+            enable_thinking=arguments.think,
+            allow_ai=not arguments.no_ai,
+            use_rag=arguments.rag,
+        )
+        if selected_package is None:
+            print(paint("\n[ABORTED]", HUD_ACCENT, should_use_color()))
+            return 130
+        tag = paint("[LOCKED]", HUD_TITLE, should_use_color())
+        print(f"\n{tag} uv add {selected_package.name}")
+        return 0
+
+    if not query_text:
+        print("Provide a search query: uvpy ai search '<intent>'")
+        return 1
+
+    use_loader = not arguments.json and sys.stdout.isatty()
+    with TacticalLoader("INITIALIZING AI RADAR", enabled=use_loader) as loader:
+        result = ai_search_packages(
+            query_text,
+            limit=arguments.limit,
+            base_url=arguments.base_url,
+            model=arguments.model,
+            enable_thinking=arguments.think,
+            allow_ai=not arguments.no_ai,
+            use_rag=arguments.rag,
+            timeout=120.0 if arguments.think else 30.0,
+            on_progress=loader.update if use_loader else None,
+        )
+    if arguments.json:
+        print(
+            json.dumps(
+                {
+                    "query": result.query,
+                    "mode": result.mode,
+                    "elapsed_ms": result.elapsed_ms,
+                    "tool_calls": list(result.tool_calls),
+                    "note": result.note,
+                    "packages": [
+                        {
+                            **pkg.as_dict(),
+                            "reason": result.reasons.get(pkg.name, ""),
+                        }
+                        for pkg in result.packages
+                    ],
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    if not result.packages:
+        print("No matching curated packages found.")
+        return 0
+
+    badge_map = {"ai": "◈ AI LIVE", "rag": "◈ RAG", "hybrid": "◈ HYBRID"}
+    ai_badge = badge_map.get(result.mode, "◈ HYBRID")
+    elapsed = f"{result.elapsed_ms / 1000:.1f}s"
+    tools_str = f"TOOLS: {','.join(dict.fromkeys(result.tool_calls))}"
+    meta_line = f"{tools_str}  ·  {elapsed}"
+    if result.note:
+        meta_line = f"{result.note}  ·  {elapsed}"
+
+    if arguments.list or not sys.stdin.isatty() or not sys.stdout.isatty():
+        print(
+            render_package_selector(
+                result.packages,
+                selected_index=0,
+                query=result.query,
+                ai_query=result.query,
+                ai_badge=ai_badge,
+                meta_line=meta_line,
+                reasons=result.reasons,
+                color=should_use_color(),
+            )
+        )
+        return 0
+
+    selected_package = select_package(
+        result.packages,
+        query=result.query,
+        ai_query=result.query,
+        ai_badge=ai_badge,
+        meta_line=meta_line,
+        reasons=result.reasons,
+        enable_ai_search=True,
+        ai_limit=arguments.limit,
+        base_url=arguments.base_url,
+        model=arguments.model,
+        enable_thinking=arguments.think,
+        allow_ai=not arguments.no_ai,
+        use_rag=arguments.rag,
+    )
+    if selected_package is None:
+        print(paint("\n[ABORTED]", HUD_ACCENT, should_use_color()))
+        return 130
+    tag = paint("[LOCKED]", HUD_TITLE, should_use_color())
+    print(f"\n{tag} uv add {selected_package.name}")
+    return 0
+
+
 def uvpy_main(argv: Sequence[str] | None = None) -> int:
     """Run the uvpy CLI."""
     parser = build_uvpy_parser()
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "ai":
+        return handle_ai_command(arguments)
 
     if arguments.command == "completion":
         print(render_powershell_completion(sys.argv[0]))

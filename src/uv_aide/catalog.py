@@ -20,6 +20,8 @@ class Package:
     summary: str
     category: str
     project_url: str
+    stars: int = 0
+    forks: int = 0
 
     @classmethod
     def from_mapping(cls, value: dict[str, Any]) -> Package:
@@ -35,16 +37,23 @@ class Package:
             summary=str(value["summary"]),
             category=str(value["category"]),
             project_url=str(value["project_url"]),
+            stars=int(value.get("stars", 0) or 0),
+            forks=int(value.get("forks", 0) or 0),
         )
 
-    def as_dict(self) -> dict[str, str]:
+    def as_dict(self) -> dict[str, str | int]:
         """Return a stable JSON-serializable representation."""
-        return {
+        data: dict[str, str | int] = {
             "name": self.name,
             "summary": self.summary,
             "category": self.category,
             "project_url": self.project_url,
         }
+        if self.stars:
+            data["stars"] = self.stars
+        if self.forks:
+            data["forks"] = self.forks
+        return data
 
 
 class _TrieNode:

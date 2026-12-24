@@ -32,7 +32,8 @@ def test_suggest_names_is_suitable_for_shell_completion(capsys) -> None:
     exit_code = main(["suggest", "sql", "--format", "names"])
 
     assert exit_code == 0
-    assert capsys.readouterr().out == "sqlalchemy\nsqlglot\n"
+    names = capsys.readouterr().out.splitlines()
+    assert {"sqlalchemy", "sqlfluff", "sqlglot", "sqlite-vec", "sqlmodel"} <= set(names)
 
 
 def test_suggest_json_returns_structured_metadata(capsys) -> None:
@@ -40,16 +41,19 @@ def test_suggest_json_returns_structured_metadata(capsys) -> None:
 
     output = json.loads(capsys.readouterr().out)
     assert exit_code == 0
-    assert output[0] == {
-        "name": "fastapi",
-        "summary": (
-            "FastAPI framework, high performance, easy to learn, fast to code, "
-            "ready for production"
-        ),
-        "category": "web",
-        "project_url": "https://pypi.org/project/fastapi/",
+    first = output[0]
+    assert first["name"] == "fastapi"
+    assert first["summary"] == (
+        "FastAPI framework, high performance, easy to learn, fast to code, "
+        "ready for production"
+    )
+    assert first["category"] == "web"
+    assert first["project_url"] == "https://pypi.org/project/fastapi/"
+    assert first["stars"] > 0
+    assert first["forks"] > 0
+    assert {"fastapi", "faster-whisper", "fasthtml", "fastmcp"} <= {
+        package["name"] for package in output
     }
-    assert {package["name"] for package in output} == {"fastapi", "fastmcp"}
 
 
 def test_compact_output_wraps_every_line_to_terminal_width() -> None:
@@ -244,7 +248,7 @@ def test_uvpy_completion_paginates_to_next_five_packages(capsys) -> None:
         "aiofiles\n"
         "aiohttp\n"
         "aiohttp-client-cache\n"
-        "aiosqlite\n"
+        "aiokafka\n"
     )
 
 

@@ -1,7 +1,7 @@
 [
   {
     "name": "accelerate",
-    "summary": "Accelerate",
+    "summary": "PyTorch utility library for easy multi-GPU, TPU, and mixed-precision training and inference.",
     "category": "ml",
     "project_url": "https://pypi.org/project/accelerate/"
   },
@@ -27,7 +27,9 @@
     "name": "agno",
     "summary": "The programming language for agentic software.",
     "category": "data",
-    "project_url": "https://pypi.org/project/agno/"
+    "project_url": "https://pypi.org/project/agno/",
+    "stars": 43613,
+    "forks": 6497
   },
   {
     "name": "aiodns",
@@ -52,6 +54,12 @@
     "summary": "Persistent cache for aiohttp requests",
     "category": "ai",
     "project_url": "https://pypi.org/project/aiohttp-client-cache/"
+  },
+  {
+    "name": "aiokafka",
+    "summary": "Asyncio client library for Apache Kafka producers and consumers.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/aiokafka/"
   },
   {
     "name": "aiosqlite",
@@ -82,6 +90,12 @@
     "summary": "Vega-Altair: A declarative statistical visualization library for Python.",
     "category": "visualization",
     "project_url": "https://pypi.org/project/altair/"
+  },
+  {
+    "name": "ansible",
+    "summary": "Agentless IT automation, configuration management, and multi-host orchestration.",
+    "category": "workflow",
+    "project_url": "https://pypi.org/project/ansible/"
   },
   {
     "name": "anthropic",
@@ -121,7 +135,7 @@
   },
   {
     "name": "argon2-cffi",
-    "summary": "Argon2 for Python",
+    "summary": "Secure Argon2 password hashing bindings for Python applications and authentication systems.",
     "category": "security",
     "project_url": "https://pypi.org/project/argon2-cffi/"
   },
@@ -189,7 +203,9 @@
     "name": "autogen-agentchat",
     "summary": "AutoGen agents and teams library",
     "category": "ai",
-    "project_url": "https://pypi.org/project/autogen-agentchat/"
+    "project_url": "https://pypi.org/project/autogen-agentchat/",
+    "stars": 62038,
+    "forks": 9481
   },
   {
     "name": "autogen-core",
@@ -210,10 +226,24 @@
     "project_url": "https://pypi.org/project/azure-storage-blob/"
   },
   {
+    "name": "babel",
+    "summary": "Internationalization (i18n) and locale-aware date, number, and currency formatting.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/babel/"
+  },
+  {
     "name": "backoff",
     "summary": "Function decoration for backoff and retry",
     "category": "utility",
     "project_url": "https://pypi.org/project/backoff/"
+  },
+  {
+    "name": "baml-py",
+    "summary": "BoundaryML BAML runtime for type-safe, schema-enforced structured LLM outputs and agentic functions.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/baml-py/",
+    "stars": 9718,
+    "forks": 537
   },
   {
     "name": "bandit",
@@ -232,6 +262,12 @@
     "summary": "Modern password hashing for your software and your servers",
     "category": "security",
     "project_url": "https://pypi.org/project/bcrypt/"
+  },
+  {
+    "name": "beanie",
+    "summary": "Async Python ODM for MongoDB built on Pydantic and Motor.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/beanie/"
   },
   {
     "name": "beartype",
@@ -282,6 +318,14 @@
     "project_url": "https://pypi.org/project/bokeh/"
   },
   {
+    "name": "bolna",
+    "summary": "Open-source conversational voice AI orchestration framework for building low-latency phone and streaming voice agents.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/bolna/",
+    "stars": 866,
+    "forks": 467
+  },
+  {
     "name": "boto3",
     "summary": "The AWS SDK for Python",
     "category": "nlp",
@@ -297,13 +341,29 @@
     "name": "browser-use",
     "summary": "Make websites accessible for AI agents",
     "category": "ai",
-    "project_url": "https://pypi.org/project/browser-use/"
+    "project_url": "https://pypi.org/project/browser-use/",
+    "stars": 124253,
+    "forks": 13951
   },
   {
     "name": "build",
     "summary": "A simple, correct Python build frontend",
     "category": "general",
     "project_url": "https://pypi.org/project/build/"
+  },
+  {
+    "name": "cachetools",
+    "summary": "Extensible memoizing collections and TTL/LRU caching decorators for Python.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/cachetools/"
+  },
+  {
+    "name": "cartesia",
+    "summary": "Official Cartesia Python SDK for ultra-low-latency Sonic text-to-speech streaming in real-time voice agents.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/cartesia/",
+    "stars": 141,
+    "forks": 32
   },
   {
     "name": "cartopy",
@@ -354,6 +414,12 @@
     "project_url": "https://pypi.org/project/Cerberus/"
   },
   {
+    "name": "cerebras-cloud-sdk",
+    "summary": "Official Cerebras Cloud SDK for ultra-high-throughput wafer-scale LLM inference.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/cerebras-cloud-sdk/"
+  },
+  {
     "name": "chainlit",
     "summary": "Build Conversational AI.",
     "category": "apps",
@@ -363,13 +429,25 @@
     "name": "chonkie",
     "summary": "🦛 CHONK your texts with Chonkie ✨ - The no-nonsense chunking library",
     "category": "search",
-    "project_url": "https://pypi.org/project/chonkie/"
+    "project_url": "https://pypi.org/project/chonkie/",
+    "stars": 4872,
+    "forks": 387
   },
   {
     "name": "chromadb",
-    "summary": "Chroma.",
+    "summary": "Open-source AI-native embedding and vector database for RAG, semantic search, and local memory.",
     "category": "vector",
-    "project_url": "https://pypi.org/project/chromadb/"
+    "project_url": "https://pypi.org/project/chromadb/",
+    "stars": 29940,
+    "forks": 2691
+  },
+  {
+    "name": "claude-agent-sdk",
+    "summary": "Official Anthropic Claude Agent SDK for building autonomous coding and tool-using AI agents.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/claude-agent-sdk/",
+    "stars": 8856,
+    "forks": 1570
   },
   {
     "name": "cleanlab",
@@ -397,7 +475,7 @@
   },
   {
     "name": "cohere",
-    "summary": "PyPI package.",
+    "summary": "Official Cohere Python SDK for Command LLMs, embeddings, and neural reranking APIs.",
     "category": "ai",
     "project_url": "https://pypi.org/project/cohere/"
   },
@@ -408,8 +486,14 @@
     "project_url": "https://pypi.org/project/colbert-ai/"
   },
   {
+    "name": "confluent-kafka",
+    "summary": "High-throughput Confluent librdkafka Python client for Apache Kafka streaming.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/confluent-kafka/"
+  },
+  {
     "name": "connectorx",
-    "summary": "PyPI package.",
+    "summary": "High-speed Rust-backed loader to read SQL databases directly into Polars, Pandas, and Arrow DataFrames.",
     "category": "data",
     "project_url": "https://pypi.org/project/connectorx/"
   },
@@ -435,13 +519,17 @@
     "name": "crawl4ai",
     "summary": "🚀🤖 Crawl4AI: Open-source LLM Friendly Web Crawler & scraper",
     "category": "ai",
-    "project_url": "https://pypi.org/project/Crawl4AI/"
+    "project_url": "https://pypi.org/project/Crawl4AI/",
+    "stars": 89373,
+    "forks": 9374
   },
   {
     "name": "crewai",
     "summary": "Cutting-edge framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/crewai/"
+    "project_url": "https://pypi.org/project/crewai/",
+    "stars": 62209,
+    "forks": 9635
   },
   {
     "name": "cryptography",
@@ -457,9 +545,15 @@
   },
   {
     "name": "curio",
-    "summary": "Curio",
-    "category": "testing",
+    "summary": "Coroutine-based async concurrency library for Python networking and I/O workloads.",
+    "category": "networking",
     "project_url": "https://pypi.org/project/curio/"
+  },
+  {
+    "name": "curl-cffi",
+    "summary": "Fast Python HTTP client powered by curl-impersonate for realistic browser TLS fingerprints.",
+    "category": "scraping",
+    "project_url": "https://pypi.org/project/curl-cffi/"
   },
   {
     "name": "cvxpy",
@@ -472,6 +566,14 @@
     "summary": "Dagster is an orchestration platform for the development, production, and observation of data assets.",
     "category": "workflow",
     "project_url": "https://pypi.org/project/dagster/"
+  },
+  {
+    "name": "daily-python",
+    "summary": "Official Daily.co Python SDK for WebRTC audio/video rooms commonly used as transport for Pipecat voice agents.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/daily-python/",
+    "stars": 67,
+    "forks": 11
   },
   {
     "name": "dash",
@@ -504,6 +606,12 @@
     "project_url": "https://pypi.org/project/datashader/"
   },
   {
+    "name": "daytona-sdk",
+    "summary": "Fast isolated cloud development environments and secure code execution sandboxes for AI agents.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/daytona-sdk/"
+  },
+  {
     "name": "dbt-core",
     "summary": "With dbt, data analysts and engineers can build analytics the way engineers build applications.",
     "category": "data",
@@ -516,6 +624,12 @@
     "project_url": "https://pypi.org/project/deepchecks/"
   },
   {
+    "name": "deepdiff",
+    "summary": "Deep comparison, hashing, and recursive diffing for nested Python dicts and JSON.",
+    "category": "testing",
+    "project_url": "https://pypi.org/project/deepdiff/"
+  },
+  {
     "name": "deepeval",
     "summary": "The LLM Evaluation Framework",
     "category": "evaluation",
@@ -523,13 +637,15 @@
   },
   {
     "name": "deepgram-sdk",
-    "summary": "PyPI package.",
-    "category": "apps",
-    "project_url": "https://pypi.org/project/deepgram-sdk/"
+    "summary": "Official Deepgram SDK for ultra-fast speech-to-text transcription, diarization, and voice AI.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/deepgram-sdk/",
+    "stars": 494,
+    "forks": 151
   },
   {
     "name": "deepspeed",
-    "summary": "DeepSpeed library",
+    "summary": "Microsoft distributed training and inference optimization library for large-scale PyTorch models.",
     "category": "ml",
     "project_url": "https://pypi.org/project/deepspeed/"
   },
@@ -547,8 +663,8 @@
   },
   {
     "name": "diagrams",
-    "summary": "Diagram as Code",
-    "category": "general",
+    "summary": "Diagram-as-code library to generate cloud and system architecture diagrams in Python.",
+    "category": "visualization",
     "project_url": "https://pypi.org/project/diagrams/"
   },
   {
@@ -556,6 +672,18 @@
     "summary": "State-of-the-art diffusion in PyTorch and JAX.",
     "category": "ml",
     "project_url": "https://pypi.org/project/diffusers/"
+  },
+  {
+    "name": "discord-py",
+    "summary": "Modern async API wrapper for building Discord bots and slash commands.",
+    "category": "integration",
+    "project_url": "https://pypi.org/project/discord-py/"
+  },
+  {
+    "name": "diskcache",
+    "summary": "SQLite-backed persistent on-disk cache supporting processes, threads, and eviction policies.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/diskcache/"
   },
   {
     "name": "django",
@@ -571,15 +699,23 @@
   },
   {
     "name": "django-rest-framework",
-    "summary": "alias.",
+    "summary": "Toolkit for building powerful, browsable Web APIs on top of Django.",
     "category": "web",
     "project_url": "https://pypi.org/project/django-rest-framework/"
+  },
+  {
+    "name": "docker",
+    "summary": "Official Docker Engine SDK for managing containers, images, networks, and volumes.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/docker/"
   },
   {
     "name": "docling",
     "summary": "SDK and CLI for parsing PDF, DOCX, HTML, and more, to a unified document representation for powering downstream workflows such as gen AI applications.",
     "category": "docs",
-    "project_url": "https://pypi.org/project/docling/"
+    "project_url": "https://pypi.org/project/docling/",
+    "stars": 72390,
+    "forks": 5732
   },
   {
     "name": "dramatiq",
@@ -595,21 +731,53 @@
   },
   {
     "name": "dspy",
-    "summary": "DSPy",
+    "summary": "Stanford framework for programming and optimizing LLM pipelines, prompts, and RAG agents.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/dspy/"
+    "project_url": "https://pypi.org/project/dspy/",
+    "stars": 39643,
+    "forks": 3651
   },
   {
     "name": "duckdb",
     "summary": "DuckDB in-process database",
     "category": "database",
-    "project_url": "https://pypi.org/project/duckdb/"
+    "project_url": "https://pypi.org/project/duckdb/",
+    "stars": 44371,
+    "forks": 4406
   },
   {
     "name": "dvc",
     "summary": "Git for data scientists - manage your code and data together",
     "category": "general",
     "project_url": "https://pypi.org/project/dvc/"
+  },
+  {
+    "name": "e2b",
+    "summary": "Secure cloud sandboxes for AI agents to safely execute untrusted Python, shell commands, and code.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/e2b/",
+    "stars": 15361,
+    "forks": 1237
+  },
+  {
+    "name": "e2b-code-interpreter",
+    "summary": "Stateful Jupyter-style Python code interpreter sandbox SDK for data-analyzing AI agents.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/e2b-code-interpreter/"
+  },
+  {
+    "name": "easyocr",
+    "summary": "Ready-to-use PyTorch OCR library supporting 80+ languages for images and scanned documents.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/easyocr/",
+    "stars": 30241,
+    "forks": 3636
+  },
+  {
+    "name": "edge-tts",
+    "summary": "Free Python client and CLI for Microsoft Edge neural text-to-speech voices.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/edge-tts/"
   },
   {
     "name": "einops",
@@ -625,9 +793,11 @@
   },
   {
     "name": "elevenlabs",
-    "summary": "PyPI package.",
-    "category": "apps",
-    "project_url": "https://pypi.org/project/elevenlabs/"
+    "summary": "Official ElevenLabs Python SDK for realistic text-to-speech, voice cloning, and audio AI.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/elevenlabs/",
+    "stars": 3230,
+    "forks": 499
   },
   {
     "name": "email-validator",
@@ -660,6 +830,18 @@
     "project_url": "https://pypi.org/project/evidently/"
   },
   {
+    "name": "exa-py",
+    "summary": "Official Exa semantic web search SDK designed for AI agents, RAG retrieval, and neural similarity search.",
+    "category": "search",
+    "project_url": "https://pypi.org/project/exa-py/"
+  },
+  {
+    "name": "fabric",
+    "summary": "High-level SSH remote execution and deployment automation built on Paramiko.",
+    "category": "workflow",
+    "project_url": "https://pypi.org/project/fabric/"
+  },
+  {
     "name": "factory-boy",
     "summary": "A versatile test fixtures replacement based on thoughtbot's factory_bot for Ruby.",
     "category": "testing",
@@ -675,7 +857,9 @@
     "name": "faiss-cpu",
     "summary": "A library for efficient similarity search and clustering of dense vectors.",
     "category": "vector",
-    "project_url": "https://pypi.org/project/faiss-cpu/"
+    "project_url": "https://pypi.org/project/faiss-cpu/",
+    "stars": 42174,
+    "forks": 4740
   },
   {
     "name": "faker",
@@ -687,13 +871,47 @@
     "name": "fastapi",
     "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
     "category": "web",
-    "project_url": "https://pypi.org/project/fastapi/"
+    "project_url": "https://pypi.org/project/fastapi/",
+    "stars": 105590,
+    "forks": 10357
+  },
+  {
+    "name": "fastembed",
+    "summary": "Lightweight, fast ONNX-backed embedding and reranking library without PyTorch for local semantic search and RAG.",
+    "category": "vector",
+    "project_url": "https://pypi.org/project/fastembed/",
+    "stars": 3399,
+    "forks": 358
+  },
+  {
+    "name": "faster-whisper",
+    "summary": "CTranslate2-accelerated Whisper speech-to-text transcription up to 4x faster.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/faster-whisper/",
+    "stars": 27764,
+    "forks": 2451
+  },
+  {
+    "name": "fasthtml",
+    "summary": "Build modern hypermedia web applications quickly using pure Python and HTMX.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/fasthtml/"
   },
   {
     "name": "fastmcp",
     "summary": "The fast, Pythonic way to build MCP servers and clients.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/fastmcp/"
+    "project_url": "https://pypi.org/project/fastmcp/",
+    "stars": 29107,
+    "forks": 2806
+  },
+  {
+    "name": "fastrtc",
+    "summary": "Gradio-backed real-time communication library turning any Python function into a live WebRTC voice or video AI stream.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/fastrtc/",
+    "stars": 4647,
+    "forks": 441
   },
   {
     "name": "feast",
@@ -702,10 +920,30 @@
     "project_url": "https://pypi.org/project/feast/"
   },
   {
+    "name": "ffmpeg-python",
+    "summary": "Pythonic bindings and filter graphs for FFmpeg audio and video processing.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/ffmpeg-python/"
+  },
+  {
     "name": "fido2",
     "summary": "FIDO2/WebAuthn library for implementing clients and servers.",
     "category": "security",
     "project_url": "https://pypi.org/project/fido2/"
+  },
+  {
+    "name": "firebase-admin",
+    "summary": "Official Firebase Admin SDK for server-side Auth, Firestore, and Cloud Messaging.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/firebase-admin/"
+  },
+  {
+    "name": "firecrawl-py",
+    "summary": "Official Firecrawl Python SDK turning websites into clean LLM-ready Markdown and structured JSON for RAG.",
+    "category": "scraping",
+    "project_url": "https://pypi.org/project/firecrawl-py/",
+    "stars": 223611,
+    "forks": 11663
   },
   {
     "name": "fireworks-ai",
@@ -715,9 +953,19 @@
   },
   {
     "name": "flagembedding",
-    "summary": "FlagEmbedding",
+    "summary": "BGE embedding and reranker toolkit for semantic retrieval, RAG, and dense vector search.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/FlagEmbedding/"
+    "project_url": "https://pypi.org/project/FlagEmbedding/",
+    "stars": 12438,
+    "forks": 978
+  },
+  {
+    "name": "flashrank",
+    "summary": "Ultra-lightweight CPU-friendly reranking library for improving RAG search relevance.",
+    "category": "search",
+    "project_url": "https://pypi.org/project/flashrank/",
+    "stars": 1017,
+    "forks": 77
   },
   {
     "name": "flask",
@@ -810,6 +1058,14 @@
     "project_url": "https://pypi.org/project/giskard/"
   },
   {
+    "name": "google-adk",
+    "summary": "Google Agent Development Kit (ADK) for building, evaluating, and deploying multi-agent AI applications with tool use.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/google-adk/",
+    "stars": 22806,
+    "forks": 4607
+  },
+  {
     "name": "google-api-python-client",
     "summary": "Google API Client Library for Python",
     "category": "integration",
@@ -829,7 +1085,7 @@
   },
   {
     "name": "google-genai",
-    "summary": "GenAI Python SDK",
+    "summary": "Official Google GenAI Python SDK for Gemini models, multimodal generation, and embeddings.",
     "category": "ai",
     "project_url": "https://pypi.org/project/google-genai/"
   },
@@ -837,7 +1093,9 @@
     "name": "gradio",
     "summary": "Python library for easily interacting with trained machine learning models",
     "category": "visualization",
-    "project_url": "https://pypi.org/project/gradio/"
+    "project_url": "https://pypi.org/project/gradio/",
+    "stars": 44406,
+    "forks": 3749
   },
   {
     "name": "gradio-client",
@@ -891,7 +1149,9 @@
     "name": "guardrails-ai",
     "summary": "Adding guardrails to large language models.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/guardrails-ai/"
+    "project_url": "https://pypi.org/project/guardrails-ai/",
+    "stars": 7713,
+    "forks": 771
   },
   {
     "name": "guidance",
@@ -927,13 +1187,21 @@
     "name": "haystack-ai",
     "summary": "LLM framework to build customizable, production-ready LLM applications. Connect components (models, vector DBs, file converters) to pipelines or agents that can interact with your data.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/haystack-ai/"
+    "project_url": "https://pypi.org/project/haystack-ai/",
+    "stars": 27323,
+    "forks": 3656
   },
   {
     "name": "helicone",
     "summary": "A Python wrapper for the OpenAI API that logs all requests to Helicone.",
     "category": "web",
     "project_url": "https://pypi.org/project/helicone/"
+  },
+  {
+    "name": "hnswlib",
+    "summary": "Fast header-only HNSW library for approximate nearest neighbor vector search.",
+    "category": "vector",
+    "project_url": "https://pypi.org/project/hnswlib/"
   },
   {
     "name": "holoviews",
@@ -951,13 +1219,27 @@
     "name": "httpx",
     "summary": "The next generation HTTP client.",
     "category": "web",
-    "project_url": "https://pypi.org/project/httpx/"
+    "project_url": "https://pypi.org/project/httpx/",
+    "stars": 16147,
+    "forks": 1680
   },
   {
     "name": "huggingface-hub",
     "summary": "Client library to downloadla and publish models, datasets and other repos on the huggingface.co hub",
     "category": "ml",
     "project_url": "https://pypi.org/project/huggingface-hub/"
+  },
+  {
+    "name": "humanize",
+    "summary": "Turn numbers, dates, durations, and byte sizes into friendly human-readable strings.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/humanize/"
+  },
+  {
+    "name": "hume",
+    "summary": "Official Hume AI Python SDK for empathic voice interface (EVI), prosody, and emotional speech synthesis.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/hume/"
   },
   {
     "name": "hvplot",
@@ -990,22 +1272,42 @@
     "project_url": "https://pypi.org/project/ibis-framework/"
   },
   {
+    "name": "igraph",
+    "summary": "High-performance C-backed graph and network analysis library for Python.",
+    "category": "scientific",
+    "project_url": "https://pypi.org/project/igraph/"
+  },
+  {
     "name": "imageio",
     "summary": "Read and write images and video across all major formats. Supports scientific and volumetric data.",
     "category": "media",
     "project_url": "https://pypi.org/project/ImageIO/"
   },
   {
+    "name": "inquirerpy",
+    "summary": "Interactive command-line prompts with fuzzy search, checkboxes, and validation.",
+    "category": "cli",
+    "project_url": "https://pypi.org/project/inquirerpy/"
+  },
+  {
     "name": "instructor",
     "summary": "structured outputs for llm",
     "category": "ai",
-    "project_url": "https://pypi.org/project/instructor/"
+    "project_url": "https://pypi.org/project/instructor/",
+    "stars": 14210,
+    "forks": 1491
   },
   {
     "name": "interrogate",
     "summary": "Interrogate a codebase for docstring coverage.",
     "category": "quality",
     "project_url": "https://pypi.org/project/interrogate/"
+  },
+  {
+    "name": "invoke",
+    "summary": "Pythonic task execution tool and CLI runner for project automation.",
+    "category": "cli",
+    "project_url": "https://pypi.org/project/invoke/"
   },
   {
     "name": "ipykernel",
@@ -1036,6 +1338,24 @@
     "summary": "XLA library for JAX",
     "category": "ml",
     "project_url": "https://pypi.org/project/jaxlib/"
+  },
+  {
+    "name": "jinja2",
+    "summary": "Fast, expressive, sandboxed templating engine for HTML, configs, and LLM prompts.",
+    "category": "web",
+    "project_url": "https://pypi.org/project/jinja2/"
+  },
+  {
+    "name": "jira",
+    "summary": "Python client for interacting with Atlassian Jira REST APIs and issue workflows.",
+    "category": "integration",
+    "project_url": "https://pypi.org/project/jira/"
+  },
+  {
+    "name": "joblib",
+    "summary": "Lightweight pipelining, parallel loops, and fast caching for NumPy and ML workloads.",
+    "category": "ml",
+    "project_url": "https://pypi.org/project/joblib/"
   },
   {
     "name": "jsonschema",
@@ -1080,16 +1400,42 @@
     "project_url": "https://pypi.org/project/keyring/"
   },
   {
+    "name": "kokoro",
+    "summary": "Lightweight open-weight local neural text-to-speech inference engine.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/kokoro/",
+    "stars": 11006,
+    "forks": 1283
+  },
+  {
+    "name": "kreuzberg",
+    "summary": "High-speed async document intelligence library extracting clean text from PDFs, Office files, and images.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/kreuzberg/",
+    "stars": 9736,
+    "forks": 638
+  },
+  {
+    "name": "kubernetes",
+    "summary": "Official Kubernetes Python client for clusters, pods, deployments, and custom resources.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/kubernetes/"
+  },
+  {
     "name": "lancedb",
-    "summary": "lancedb",
+    "summary": "Serverless embedded vector database built on Lance for fast multimodal RAG, hybrid search, and AI memory.",
     "category": "vector",
-    "project_url": "https://pypi.org/project/lancedb/"
+    "project_url": "https://pypi.org/project/lancedb/",
+    "stars": 12136,
+    "forks": 1300
   },
   {
     "name": "langchain",
     "summary": "Building applications with LLMs through composability",
     "category": "ai",
-    "project_url": "https://pypi.org/project/langchain/"
+    "project_url": "https://pypi.org/project/langchain/",
+    "stars": 151139,
+    "forks": 25381
   },
   {
     "name": "langchain-0g",
@@ -1129,7 +1475,7 @@
   },
   {
     "name": "langchain-addons",
-    "summary": "...",
+    "summary": "Community add-on utilities and helper components extending LangChain workflows.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-addons/"
   },
@@ -1405,7 +1751,7 @@
   },
   {
     "name": "langchain-ai",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for ai.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-ai/"
   },
@@ -1489,7 +1835,7 @@
   },
   {
     "name": "langchain-alibaba",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for alibaba.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-alibaba/"
   },
@@ -1609,7 +1955,7 @@
   },
   {
     "name": "langchain-apple",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for apple.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-apple/"
   },
@@ -1663,7 +2009,7 @@
   },
   {
     "name": "langchain-ark",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for ark.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-ark/"
   },
@@ -1837,7 +2183,7 @@
   },
   {
     "name": "langchain-baidu",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for baidu.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-baidu/"
   },
@@ -1849,7 +2195,7 @@
   },
   {
     "name": "langchain-banana",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for banana.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-banana/"
   },
@@ -1873,7 +2219,7 @@
   },
   {
     "name": "langchain-bd",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for bd.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-bd/"
   },
@@ -1885,7 +2231,7 @@
   },
   {
     "name": "langchain-bert",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for bert.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-bert/"
   },
@@ -2065,7 +2411,7 @@
   },
   {
     "name": "langchain-cfg-build",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for cfg build.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-cfg-build/"
   },
@@ -2083,7 +2429,7 @@
   },
   {
     "name": "langchain-chain-of-verification",
-    "summary": "Add your description here",
+    "summary": "LangChain Chain-of-Verification pattern to fact-check and reduce LLM hallucinations.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-chain-of-verification/"
   },
@@ -2131,7 +2477,7 @@
   },
   {
     "name": "langchain-china",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for china.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-china/"
   },
@@ -2377,7 +2723,7 @@
   },
   {
     "name": "langchain-contrib",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for contrib.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-contrib/"
   },
@@ -2425,13 +2771,13 @@
   },
   {
     "name": "langchain-coze",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for coze.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-coze/"
   },
   {
     "name": "langchain-cozepy",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for cozepy.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-cozepy/"
   },
@@ -2491,7 +2837,7 @@
   },
   {
     "name": "langchain-cv",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for cv.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-cv/"
   },
@@ -2545,19 +2891,19 @@
   },
   {
     "name": "langchain-datalayer",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for datalayer.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-datalayer/"
   },
   {
     "name": "langchain-dataset",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for dataset.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-dataset/"
   },
   {
     "name": "langchain-datasets",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for datasets.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-datasets/"
   },
@@ -2581,7 +2927,7 @@
   },
   {
     "name": "langchain-db",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for db.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-db/"
   },
@@ -2701,7 +3047,7 @@
   },
   {
     "name": "langchain-dify",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for dify.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-dify/"
   },
@@ -2815,14 +3161,14 @@
   },
   {
     "name": "langchain-dspy",
-    "summary": "PyPI package.",
+    "summary": "Bridge package integrating DSPy prompt optimization with LangChain pipelines.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-dspy/"
   },
   {
     "name": "langchain-duckdb",
-    "summary": "PyPI package.",
-    "category": "ai",
+    "summary": "LangChain SQL and analytics integration powered by embedded DuckDB.",
+    "category": "data",
     "project_url": "https://pypi.org/project/langchain-duckdb/"
   },
   {
@@ -2845,7 +3191,7 @@
   },
   {
     "name": "langchain-easynlp",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for easynlp.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-easynlp/"
   },
@@ -2875,13 +3221,13 @@
   },
   {
     "name": "langchain-elasticsearh",
-    "summary": "AnupamAS01",
+    "summary": "LangChain integration package for Elasticsearch vector and keyword search.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-elasticsearh/"
   },
   {
     "name": "langchain-elaticsearch",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration package for Elasticsearch vector and keyword search.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-elaticsearch/"
   },
@@ -2935,19 +3281,19 @@
   },
   {
     "name": "langchain-ernie",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for ernie.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-ernie/"
   },
   {
     "name": "langchain-es",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for es.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-es/"
   },
   {
     "name": "langchain-etl",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for etl.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-etl/"
   },
@@ -2971,8 +3317,8 @@
   },
   {
     "name": "langchain-excel-loader",
-    "summary": "PyPI package.",
-    "category": "ai",
+    "summary": "LangChain document loader for extracting tables and text from Excel spreadsheets.",
+    "category": "docs",
     "project_url": "https://pypi.org/project/langchain-excel-loader/"
   },
   {
@@ -2983,7 +3329,7 @@
   },
   {
     "name": "langchain-exp",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for exp.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-exp/"
   },
@@ -3001,13 +3347,13 @@
   },
   {
     "name": "langchain-extract",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for extract.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-extract/"
   },
   {
     "name": "langchain-extras",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for extras.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-extras/"
   },
@@ -3025,8 +3371,8 @@
   },
   {
     "name": "langchain-faiss",
-    "summary": "PyPI package.",
-    "category": "ai",
+    "summary": "LangChain vector store integration backed by Meta FAISS similarity search.",
+    "category": "vector",
     "project_url": "https://pypi.org/project/langchain-faiss/"
   },
   {
@@ -3037,7 +3383,7 @@
   },
   {
     "name": "langchain-fast",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for fast.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-fast/"
   },
@@ -3049,7 +3395,7 @@
   },
   {
     "name": "langchain-fc-barcelona",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for fc barcelona.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-fc-barcelona/"
   },
@@ -3097,13 +3443,13 @@
   },
   {
     "name": "langchain-flash",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for flash.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-flash/"
   },
   {
     "name": "langchain-flask",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for flask.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-flask/"
   },
@@ -3181,13 +3527,13 @@
   },
   {
     "name": "langchain-future",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for future.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-future/"
   },
   {
     "name": "langchain-futures",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for futures.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-futures/"
   },
@@ -3229,7 +3575,7 @@
   },
   {
     "name": "langchain-gemini",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration wrapper for Google Gemini generative AI models.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-gemini/"
   },
@@ -3265,7 +3611,7 @@
   },
   {
     "name": "langchain-git",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for git.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-git/"
   },
@@ -3289,7 +3635,7 @@
   },
   {
     "name": "langchain-glm",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for glm.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-glm/"
   },
@@ -3313,7 +3659,7 @@
   },
   {
     "name": "langchain-google",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for google.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-google/"
   },
@@ -3427,25 +3773,25 @@
   },
   {
     "name": "langchain-gpt",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for gpt.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-gpt/"
   },
   {
     "name": "langchain-gpt4",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for gpt4.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-gpt4/"
   },
   {
     "name": "langchain-gpt5",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for gpt5.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-gpt5/"
   },
   {
     "name": "langchain-gpt8",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for gpt8.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-gpt8/"
   },
@@ -3583,7 +3929,7 @@
   },
   {
     "name": "langchain-hello",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for hello.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-hello/"
   },
@@ -3607,19 +3953,19 @@
   },
   {
     "name": "langchain-hk",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for hk.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-hk/"
   },
   {
     "name": "langchain-hologres",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for hologres.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-hologres/"
   },
   {
     "name": "langchain-hook",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for hook.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-hook/"
   },
@@ -3637,7 +3983,7 @@
   },
   {
     "name": "langchain-huawei",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for huawei.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-huawei/"
   },
@@ -3679,7 +4025,7 @@
   },
   {
     "name": "langchain-hw",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for hw.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-hw/"
   },
@@ -3835,7 +4181,7 @@
   },
   {
     "name": "langchain-jd",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for jd.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-jd/"
   },
@@ -3859,7 +4205,7 @@
   },
   {
     "name": "langchain-jinja2",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for jinja2.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-jinja2/"
   },
@@ -3883,7 +4229,7 @@
   },
   {
     "name": "langchain-jupyter",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for jupyter.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-jupyter/"
   },
@@ -3895,7 +4241,7 @@
   },
   {
     "name": "langchain-kaburi",
-    "summary": "랭체인 편의 기능 라이브러리",
+    "summary": "LangChain helper utilities for streamlined chain and prompt development.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-kaburi/"
   },
@@ -3961,7 +4307,7 @@
   },
   {
     "name": "langchain-kimi",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for kimi.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-kimi/"
   },
@@ -4153,7 +4499,7 @@
   },
   {
     "name": "langchain-llama",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for llama.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-llama/"
   },
@@ -4171,7 +4517,7 @@
   },
   {
     "name": "langchain-llamacpp-chat-model",
-    "summary": "PyPI package.",
+    "summary": "LangChain chat model wrapper for local GGUF inference via llama.cpp.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-llamacpp-chat-model/"
   },
@@ -4261,13 +4607,13 @@
   },
   {
     "name": "langchain-maas",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for maas.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-maas/"
   },
   {
     "name": "langchain-mane",
-    "summary": "PYPI",
+    "summary": "LangChain integration and adapter utilities for mane.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-mane/"
   },
@@ -4345,7 +4691,7 @@
   },
   {
     "name": "langchain-mcp-client",
-    "summary": "PyPI package.",
+    "summary": "LangChain client adapter for connecting agents to Model Context Protocol (MCP) servers.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-mcp-client/"
   },
@@ -4495,7 +4841,7 @@
   },
   {
     "name": "langchain-mlx",
-    "summary": "Add your description here",
+    "summary": "LangChain integration for running local Apple Silicon LLMs using MLX.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-mlx/"
   },
@@ -4531,7 +4877,7 @@
   },
   {
     "name": "langchain-modelscope",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for modelscope.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-modelscope/"
   },
@@ -4597,7 +4943,7 @@
   },
   {
     "name": "langchain-mpt-wrapper",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for mpt wrapper.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-mpt-wrapper/"
   },
@@ -4633,8 +4979,8 @@
   },
   {
     "name": "langchain-mysql",
-    "summary": "PyPI package.",
-    "category": "ai",
+    "summary": "LangChain database integration for querying and storing state in MySQL.",
+    "category": "database",
     "project_url": "https://pypi.org/project/langchain-mysql/"
   },
   {
@@ -4651,7 +4997,7 @@
   },
   {
     "name": "langchain-naver-community",
-    "summary": "Add your description here",
+    "summary": "Community LangChain integration for Naver Clova and Korean AI services.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-naver-community/"
   },
@@ -4777,7 +5123,7 @@
   },
   {
     "name": "langchain-nebula",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for nebula.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-nebula/"
   },
@@ -4825,7 +5171,7 @@
   },
   {
     "name": "langchain-nlp",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for nlp.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-nlp/"
   },
@@ -5035,7 +5381,7 @@
   },
   {
     "name": "langchain-onnx",
-    "summary": "PyPI package.",
+    "summary": "LangChain local model runner using ONNX Runtime for accelerated inference.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-onnx/"
   },
@@ -5077,14 +5423,14 @@
   },
   {
     "name": "langchain-openapi",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for openapi.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openapi/"
   },
   {
     "name": "langchain-opencv",
-    "summary": "PyPI package.",
-    "category": "ai",
+    "summary": "LangChain vision and image preprocessing helpers powered by OpenCV.",
+    "category": "media",
     "project_url": "https://pypi.org/project/langchain-opencv/"
   },
   {
@@ -5113,19 +5459,19 @@
   },
   {
     "name": "langchain-openkg",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for openkg.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openkg/"
   },
   {
     "name": "langchain-openllm",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for openllm.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openllm/"
   },
   {
     "name": "langchain-openlm",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for openlm.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openlm/"
   },
@@ -5137,7 +5483,7 @@
   },
   {
     "name": "langchain-openrefine",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for openrefine.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openrefine/"
   },
@@ -5149,7 +5495,7 @@
   },
   {
     "name": "langchain-openrouter-chat",
-    "summary": "PyPI package.",
+    "summary": "LangChain chat model integration for routing prompts across OpenRouter LLMs.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-openrouter-chat/"
   },
@@ -5221,7 +5567,7 @@
   },
   {
     "name": "langchain-oss",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for oss.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-oss/"
   },
@@ -5257,7 +5603,7 @@
   },
   {
     "name": "langchain-pangu",
-    "summary": "langchain-pangu",
+    "summary": "LangChain integration and adapter utilities for pangu.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-pangu/"
   },
@@ -5281,7 +5627,7 @@
   },
   {
     "name": "langchain-parrot-link",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for parrot link.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-parrot-link/"
   },
@@ -5611,7 +5957,7 @@
   },
   {
     "name": "langchain-pyark",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for pyark.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-pyark/"
   },
@@ -5659,7 +6005,7 @@
   },
   {
     "name": "langchain-qianfan",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for qianfan.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-qianfan/"
   },
@@ -5791,7 +6137,7 @@
   },
   {
     "name": "langchain-refine",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for refine.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-refine/"
   },
@@ -5947,7 +6293,7 @@
   },
   {
     "name": "langchain-runtime",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for runtime.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-runtime/"
   },
@@ -5995,13 +6341,13 @@
   },
   {
     "name": "langchain-sandbox",
-    "summary": "LangChain Sandbox",
+    "summary": "Sandboxed Python code execution tool integration for LangChain agents.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-sandbox/"
   },
   {
     "name": "langchain-sandbox-zp",
-    "summary": "LangChain Sandbox",
+    "summary": "Sandboxed execution environment for running untrusted LangChain agent code.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain_sandbox_zp/"
   },
@@ -6013,7 +6359,7 @@
   },
   {
     "name": "langchain-sap-llm",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for sap llm.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-sap-llm/"
   },
@@ -6319,7 +6665,7 @@
   },
   {
     "name": "langchain-sparkai",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for sparkai.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-sparkai/"
   },
@@ -6343,7 +6689,7 @@
   },
   {
     "name": "langchain-sql-test",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for sql test.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-sql-test/"
   },
@@ -6523,13 +6869,13 @@
   },
   {
     "name": "langchain-tencent",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for tencent.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-tencent/"
   },
   {
     "name": "langchain-tengits",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for tengits.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-tengits/"
   },
@@ -6553,7 +6899,7 @@
   },
   {
     "name": "langchain-test",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for test.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-test/"
   },
@@ -6661,7 +7007,7 @@
   },
   {
     "name": "langchain-tool",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for tool.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-tool/"
   },
@@ -6763,7 +7109,7 @@
   },
   {
     "name": "langchain-tos",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for tos.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-tos/"
   },
@@ -6781,13 +7127,13 @@
   },
   {
     "name": "langchain-transformer",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for transformer.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-transformer/"
   },
   {
     "name": "langchain-transformers",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for transformers.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-transformers/"
   },
@@ -6835,13 +7181,13 @@
   },
   {
     "name": "langchain-tw",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for tw.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-tw/"
   },
   {
     "name": "langchain-twitter",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for twitter.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-twitter/"
   },
@@ -7057,7 +7403,7 @@
   },
   {
     "name": "langchain-vercel-adapters",
-    "summary": "Add your description here",
+    "summary": "Adapters bridging LangChain streams and agents with the Vercel AI SDK.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-vercel-adapters/"
   },
@@ -7093,7 +7439,7 @@
   },
   {
     "name": "langchain-vespa",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for vespa.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-vespa/"
   },
@@ -7129,7 +7475,7 @@
   },
   {
     "name": "langchain-volcengine",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for volcengine.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-volcengine/"
   },
@@ -7141,13 +7487,13 @@
   },
   {
     "name": "langchain-volcengine-python",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for volcengine python.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-volcengine-python/"
   },
   {
     "name": "langchain-volcengine-python-sdk",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for volcengine python sdk.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-volcengine-python-sdk/"
   },
@@ -7195,7 +7541,7 @@
   },
   {
     "name": "langchain-wenxin",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for wenxin.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-wenxin/"
   },
@@ -7207,7 +7553,7 @@
   },
   {
     "name": "langchain-winwin",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for winwin.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-winwin/"
   },
@@ -7321,7 +7667,7 @@
   },
   {
     "name": "langchain-yes",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for yes.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-yes/"
   },
@@ -7351,13 +7697,13 @@
   },
   {
     "name": "langchain-zb",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for zb.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-zb/"
   },
   {
     "name": "langchain-zbmain",
-    "summary": "PyPI package.",
+    "summary": "LangChain integration and adapter utilities for zbmain.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain-zbmain/"
   },
@@ -7399,7 +7745,7 @@
   },
   {
     "name": "langchain-zhipu",
-    "summary": "将智谱AI集成到LangChain",
+    "summary": "LangChain integration for Zhipu AI GLM chat and embedding models.",
     "category": "ai",
     "project_url": "https://pypi.org/project/langchain_zhipu/"
   },
@@ -7437,19 +7783,25 @@
     "name": "langfuse",
     "summary": "Langfuse Python SDK - LLM observability/tracing, datasets, experiments, LLM-as-a-judge evaluation, and prompt management",
     "category": "observability",
-    "project_url": "https://pypi.org/project/langfuse/"
+    "project_url": "https://pypi.org/project/langfuse/",
+    "stars": 39007,
+    "forks": 4523
   },
   {
     "name": "langgraph",
     "summary": "Building stateful, multi-actor applications with LLMs",
     "category": "ai",
-    "project_url": "https://pypi.org/project/langgraph/"
+    "project_url": "https://pypi.org/project/langgraph/",
+    "stars": 46732,
+    "forks": 8152
   },
   {
     "name": "langsmith",
     "summary": "Client library to connect to the LangSmith Observability and Evaluation Platform.",
     "category": "observability",
-    "project_url": "https://pypi.org/project/langsmith/"
+    "project_url": "https://pypi.org/project/langsmith/",
+    "stars": 1089,
+    "forks": 318
   },
   {
     "name": "langwatch",
@@ -7485,7 +7837,9 @@
     "name": "litellm",
     "summary": "Library to easily interface with LLM API providers",
     "category": "ai",
-    "project_url": "https://pypi.org/project/litellm/"
+    "project_url": "https://pypi.org/project/litellm/",
+    "stars": 65665,
+    "forks": 14359
   },
   {
     "name": "literalai",
@@ -7498,6 +7852,22 @@
     "summary": "Litestar - A production-ready, highly performant, extensible ASGI API Framework",
     "category": "web",
     "project_url": "https://pypi.org/project/litestar/"
+  },
+  {
+    "name": "livekit",
+    "summary": "Real-time WebRTC server SDK for Python powering low-latency voice, video, and conversational AI agents.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/livekit/",
+    "stars": 395,
+    "forks": 176
+  },
+  {
+    "name": "livekit-agents",
+    "summary": "Build real-time voice and multimodal AI agent pipelines on LiveKit WebRTC rooms with streaming STT, LLM, TTS, and turn detection.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/livekit-agents/",
+    "stars": 16020,
+    "forks": 4437
   },
   {
     "name": "llama-cloud-services",
@@ -7515,7 +7885,9 @@
     "name": "llama-index",
     "summary": "Interface between LLMs and your data",
     "category": "ai",
-    "project_url": "https://pypi.org/project/llama-index/"
+    "project_url": "https://pypi.org/project/llama-index/",
+    "stars": 53376,
+    "forks": 8913
   },
   {
     "name": "llama-index-core",
@@ -7546,6 +7918,14 @@
     "summary": "A toolset for compressing, deploying and serving LLM",
     "category": "ai",
     "project_url": "https://pypi.org/project/lmdeploy/"
+  },
+  {
+    "name": "logfire",
+    "summary": "Pydantic Logfire observability and OpenTelemetry tracing platform built for Python APIs and AI agents.",
+    "category": "observability",
+    "project_url": "https://pypi.org/project/logfire/",
+    "stars": 4617,
+    "forks": 405
   },
   {
     "name": "loguru",
@@ -7587,13 +7967,31 @@
     "name": "marimo",
     "summary": "A library for making reactive notebooks and apps",
     "category": "apps",
-    "project_url": "https://pypi.org/project/marimo/"
+    "project_url": "https://pypi.org/project/marimo/",
+    "stars": 24052,
+    "forks": 1488
+  },
+  {
+    "name": "markdown",
+    "summary": "Extensible Python implementation of Markdown to HTML conversion.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/markdown/"
   },
   {
     "name": "marker-pdf",
     "summary": "Convert documents to markdown with high speed and accuracy.",
     "category": "docs",
-    "project_url": "https://pypi.org/project/marker-pdf/"
+    "project_url": "https://pypi.org/project/marker-pdf/",
+    "stars": 41335,
+    "forks": 3009
+  },
+  {
+    "name": "markitdown",
+    "summary": "Microsoft utility converting PDFs, Office files, HTML, audio, and images into Markdown for LLMs.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/markitdown/",
+    "stars": 204160,
+    "forks": 15689
   },
   {
     "name": "marshmallow",
@@ -7608,10 +8006,18 @@
     "project_url": "https://pypi.org/project/matplotlib/"
   },
   {
+    "name": "maturin",
+    "summary": "Build and publish Rust-powered Python extensions via PyO3 with minimal setup.",
+    "category": "packaging",
+    "project_url": "https://pypi.org/project/maturin/"
+  },
+  {
     "name": "mcp",
     "summary": "Model Context Protocol SDK",
     "category": "ai",
-    "project_url": "https://pypi.org/project/mcp/"
+    "project_url": "https://pypi.org/project/mcp/",
+    "stars": 25240,
+    "forks": 4309
   },
   {
     "name": "mediapipe",
@@ -7629,7 +8035,9 @@
     "name": "mem0ai",
     "summary": "Long-term memory for AI Agents",
     "category": "ai",
-    "project_url": "https://pypi.org/project/mem0ai/"
+    "project_url": "https://pypi.org/project/mem0ai/",
+    "stars": 70921,
+    "forks": 8490
   },
   {
     "name": "mermaid-py",
@@ -7648,6 +8056,18 @@
     "summary": "Metaflow: More AI and ML, Less Engineering",
     "category": "workflow",
     "project_url": "https://pypi.org/project/metaflow/"
+  },
+  {
+    "name": "milvus-lite",
+    "summary": "Lightweight embedded local version of Milvus vector database for notebooks and prototyping.",
+    "category": "vector",
+    "project_url": "https://pypi.org/project/milvus-lite/"
+  },
+  {
+    "name": "mirascope",
+    "summary": "Pythonic toolkit for clean, type-safe LLM prompts, tool calling, structured outputs, and multi-provider agents.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/mirascope/"
   },
   {
     "name": "mistralai",
@@ -7689,13 +8109,17 @@
     "name": "mlx",
     "summary": "A framework for machine learning on Apple silicon.",
     "category": "ml",
-    "project_url": "https://pypi.org/project/mlx/"
+    "project_url": "https://pypi.org/project/mlx/",
+    "stars": 29614,
+    "forks": 2578
   },
   {
     "name": "mlx-lm",
     "summary": "LLMs with MLX and the Hugging Face Hub",
     "category": "ml",
-    "project_url": "https://pypi.org/project/mlx-lm/"
+    "project_url": "https://pypi.org/project/mlx-lm/",
+    "stars": 8067,
+    "forks": 1328
   },
   {
     "name": "modal",
@@ -7746,10 +8170,22 @@
     "project_url": "https://pypi.org/project/narwhals/"
   },
   {
+    "name": "nats-py",
+    "summary": "Async Python client for NATS and JetStream cloud-native messaging.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/nats-py/"
+  },
+  {
     "name": "nemoguardrails",
     "summary": "NeMo Guardrails is an open-source toolkit for easily adding programmable guardrails to LLM-based conversational systems.",
     "category": "ai",
     "project_url": "https://pypi.org/project/nemoguardrails/"
+  },
+  {
+    "name": "neo4j",
+    "summary": "Official Neo4j graph database driver for Cypher queries and GraphRAG workflows.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/neo4j/"
   },
   {
     "name": "networkx",
@@ -7831,15 +8267,19 @@
   },
   {
     "name": "openai-agents",
-    "summary": "OpenAI Agents SDK",
+    "summary": "Official OpenAI Agents SDK for multi-agent workflows, handoffs, guardrails, and tool calling.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/openai-agents/"
+    "project_url": "https://pypi.org/project/openai-agents/",
+    "stars": 31526,
+    "forks": 5299
   },
   {
     "name": "openai-whisper",
     "summary": "Robust Speech Recognition via Large-Scale Weak Supervision",
     "category": "nlp",
-    "project_url": "https://pypi.org/project/openai-whisper/"
+    "project_url": "https://pypi.org/project/openai-whisper/",
+    "stars": 115439,
+    "forks": 14003
   },
   {
     "name": "opencv-python",
@@ -7884,6 +8324,12 @@
     "project_url": "https://pypi.org/project/openvino/"
   },
   {
+    "name": "opik",
+    "summary": "Open-source LLM evaluation, tracing, and prompt observability platform by Comet.",
+    "category": "observability",
+    "project_url": "https://pypi.org/project/opik/"
+  },
+  {
     "name": "optax",
     "summary": "A gradient processing and optimization library in JAX.",
     "category": "ml",
@@ -7923,7 +8369,17 @@
     "name": "outlines",
     "summary": "Probabilistic Generative Model Programming",
     "category": "ml",
-    "project_url": "https://pypi.org/project/outlines/"
+    "project_url": "https://pypi.org/project/outlines/",
+    "stars": 16067,
+    "forks": 937
+  },
+  {
+    "name": "paddleocr",
+    "summary": "Fast multilingual OCR and PDF table/layout extraction toolkit powered by PaddlePaddle.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/paddleocr/",
+    "stars": 94918,
+    "forks": 11847
   },
   {
     "name": "pandas",
@@ -7944,16 +8400,30 @@
     "project_url": "https://pypi.org/project/panel/"
   },
   {
+    "name": "paramiko",
+    "summary": "Pure-Python SSHv2 protocol library for remote command execution and SFTP transfers.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/paramiko/"
+  },
+  {
     "name": "passlib",
     "summary": "comprehensive password hashing framework supporting over 30 schemes",
     "category": "security",
     "project_url": "https://pypi.org/project/passlib/"
   },
   {
+    "name": "pdfminer-six",
+    "summary": "Low-level PDF layout analysis and text extraction engine for complex documents and coordinates.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/pdfminer-six/"
+  },
+  {
     "name": "pdfplumber",
     "summary": "Plumb a PDF for detailed information about each char, rectangle, and line.",
     "category": "docs",
-    "project_url": "https://pypi.org/project/pdfplumber/"
+    "project_url": "https://pypi.org/project/pdfplumber/",
+    "stars": 10995,
+    "forks": 990
   },
   {
     "name": "pdoc",
@@ -7968,6 +8438,12 @@
     "project_url": "https://pypi.org/project/peft/"
   },
   {
+    "name": "pendulum",
+    "summary": "Drop-in datetime library with effortless timezones, parsing, and human-readable durations.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/pendulum/"
+  },
+  {
     "name": "perplexityai",
     "summary": "The official Python library for the perplexity API",
     "category": "apps",
@@ -7977,7 +8453,27 @@
     "name": "pgvector",
     "summary": "pgvector support for Python",
     "category": "vector",
-    "project_url": "https://pypi.org/project/pgvector/"
+    "project_url": "https://pypi.org/project/pgvector/",
+    "stars": 1557,
+    "forks": 111
+  },
+  {
+    "name": "phonenumbers",
+    "summary": "Google libphonenumber port for parsing, validating, and formatting global phone numbers.",
+    "category": "utility",
+    "project_url": "https://pypi.org/project/phonenumbers/"
+  },
+  {
+    "name": "pika",
+    "summary": "Pure-Python AMQP 0-9-1 client library for RabbitMQ message queues.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/pika/"
+  },
+  {
+    "name": "pikepdf",
+    "summary": "Pythonic QPDF-backed library to inspect, repair, split, merge, encrypt, and manipulate PDF files.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/pikepdf/"
   },
   {
     "name": "pillow",
@@ -8016,6 +8512,22 @@
     "project_url": "https://pypi.org/project/pip-audit/"
   },
   {
+    "name": "pipecat-ai",
+    "summary": "Open-source Python framework for building real-time voice and multimodal conversational AI agent pipelines with STT, LLM, TTS, VAD, and WebRTC/Daily transports.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/pipecat-ai/",
+    "stars": 18148,
+    "forks": 3466
+  },
+  {
+    "name": "piper-tts",
+    "summary": "Fast local neural text-to-speech engine optimized for offline voice agents and Raspberry Pi.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/piper-tts/",
+    "stars": 11350,
+    "forks": 1141
+  },
+  {
     "name": "pipx",
     "summary": "Install and Run Python Applications in Isolated Environments",
     "category": "workflow",
@@ -8046,10 +8558,24 @@
     "project_url": "https://pypi.org/project/plotnine/"
   },
   {
+    "name": "pocketflow",
+    "summary": "Minimalist 100-line LLM framework for agents, workflows, and multi-agent graphs.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/pocketflow/"
+  },
+  {
+    "name": "poetry",
+    "summary": "Python packaging and dependency management tool with lockfile support.",
+    "category": "packaging",
+    "project_url": "https://pypi.org/project/poetry/"
+  },
+  {
     "name": "polars",
     "summary": "Blazingly fast DataFrame library",
     "category": "data",
-    "project_url": "https://pypi.org/project/polars/"
+    "project_url": "https://pypi.org/project/polars/",
+    "stars": 40874,
+    "forks": 3345
   },
   {
     "name": "polyfactory",
@@ -8082,6 +8608,12 @@
     "project_url": "https://pypi.org/project/presidio-anonymizer/"
   },
   {
+    "name": "prisma",
+    "summary": "Type-safe Prisma ORM client for PostgreSQL, MySQL, SQLite, and MongoDB in Python.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/prisma/"
+  },
+  {
     "name": "prometheus-client",
     "summary": "Python client for the Prometheus monitoring system.",
     "category": "observability",
@@ -8104,6 +8636,12 @@
     "summary": "Python wrapper for the promptfoo CLI - LLM testing, red teaming, and security evaluation",
     "category": "evaluation",
     "project_url": "https://pypi.org/project/promptfoo/"
+  },
+  {
+    "name": "protobuf",
+    "summary": "Google Protocol Buffers runtime for compact, strongly-typed binary serialization.",
+    "category": "data",
+    "project_url": "https://pypi.org/project/protobuf/"
   },
   {
     "name": "psycopg",
@@ -8139,13 +8677,17 @@
     "name": "pydantic",
     "summary": "Data validation using Python type hints",
     "category": "data",
-    "project_url": "https://pypi.org/project/pydantic/"
+    "project_url": "https://pypi.org/project/pydantic/",
+    "stars": 30421,
+    "forks": 3413
   },
   {
     "name": "pydantic-ai",
     "summary": "AI Agent Framework, the Pydantic way",
     "category": "ai",
-    "project_url": "https://pypi.org/project/pydantic-ai/"
+    "project_url": "https://pypi.org/project/pydantic-ai/",
+    "stars": 21904,
+    "forks": 3583
   },
   {
     "name": "pydantic-settings",
@@ -8160,10 +8702,22 @@
     "project_url": "https://pypi.org/project/pydeck/"
   },
   {
+    "name": "pygithub",
+    "summary": "Typed Python wrapper for the GitHub REST API covering repos, PRs, issues, and actions.",
+    "category": "integration",
+    "project_url": "https://pypi.org/project/pygithub/"
+  },
+  {
     "name": "pyiceberg",
     "summary": "Apache Iceberg is an open table format for huge analytic datasets",
     "category": "data",
     "project_url": "https://pypi.org/project/pyiceberg/"
+  },
+  {
+    "name": "pyinstaller",
+    "summary": "Bundle Python scripts and dependencies into standalone executables for macOS, Linux, and Windows.",
+    "category": "packaging",
+    "project_url": "https://pypi.org/project/pyinstaller/"
   },
   {
     "name": "pyjwt",
@@ -8190,6 +8744,14 @@
     "project_url": "https://pypi.org/project/pymongo/"
   },
   {
+    "name": "pymupdf",
+    "summary": "High-speed PDF, XPS, and eBook parsing, rendering, and text extraction engine (fitz).",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/pymupdf/",
+    "stars": 11376,
+    "forks": 879
+  },
+  {
     "name": "pymupdf4llm",
     "summary": "PyMuPDF Utilities for LLM/RAG",
     "category": "docs",
@@ -8211,7 +8773,15 @@
     "name": "pypdf",
     "summary": "A pure-python PDF library capable of splitting, merging, cropping, and transforming PDF files",
     "category": "docs",
-    "project_url": "https://pypi.org/project/pypdf/"
+    "project_url": "https://pypi.org/project/pypdf/",
+    "stars": 10342,
+    "forks": 1774
+  },
+  {
+    "name": "pypdfium2",
+    "summary": "Fast Python bindings to Google PDFium for high-speed PDF rendering and text extraction.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/pypdfium2/"
   },
   {
     "name": "pyproj",
@@ -8244,10 +8814,18 @@
     "project_url": "https://pypi.org/project/PyStemmer/"
   },
   {
+    "name": "pytesseract",
+    "summary": "Python wrapper for Google Tesseract OCR to extract text from scanned PDFs and images.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/pytesseract/"
+  },
+  {
     "name": "pytest",
     "summary": "pytest: simple powerful testing with Python",
     "category": "testing",
-    "project_url": "https://pypi.org/project/pytest/"
+    "project_url": "https://pypi.org/project/pytest/",
+    "stars": 15030,
+    "forks": 3887
   },
   {
     "name": "pytest-asyncio",
@@ -8328,10 +8906,22 @@
     "project_url": "https://pypi.org/project/python-pptx/"
   },
   {
+    "name": "python-telegram-bot",
+    "summary": "Async Python framework for building feature-rich Telegram bots.",
+    "category": "integration",
+    "project_url": "https://pypi.org/project/python-telegram-bot/"
+  },
+  {
     "name": "pytorch-lightning",
     "summary": "PyTorch Lightning is the lightweight PyTorch wrapper for ML researchers. Scale your models. Write less boilerplate.",
     "category": "ml",
     "project_url": "https://pypi.org/project/pytorch-lightning/"
+  },
+  {
+    "name": "pywebview",
+    "summary": "Lightweight native GUI wrapper displaying HTML/JS apps in OS webviews.",
+    "category": "apps",
+    "project_url": "https://pypi.org/project/pywebview/"
   },
   {
     "name": "pyyaml",
@@ -8340,10 +8930,24 @@
     "project_url": "https://pypi.org/project/PyYAML/"
   },
   {
+    "name": "pyzmq",
+    "summary": "Python bindings for ZeroMQ high-throughput messaging and distributed sockets.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/pyzmq/"
+  },
+  {
     "name": "qdrant-client",
     "summary": "Client library for the Qdrant vector search engine",
     "category": "vector",
-    "project_url": "https://pypi.org/project/qdrant-client/"
+    "project_url": "https://pypi.org/project/qdrant-client/",
+    "stars": 1388,
+    "forks": 480
+  },
+  {
+    "name": "quantlib",
+    "summary": "Quantitative finance library for pricing derivatives, yield curves, and risk modeling.",
+    "category": "finance",
+    "project_url": "https://pypi.org/project/quantlib/"
   },
   {
     "name": "quart",
@@ -8376,6 +8980,12 @@
     "project_url": "https://pypi.org/project/rank-bm25/"
   },
   {
+    "name": "rapidfuzz",
+    "summary": "Blazing-fast C++ fuzzy string matching and Levenshtein distance library.",
+    "category": "nlp",
+    "project_url": "https://pypi.org/project/rapidfuzz/"
+  },
+  {
     "name": "rasterio",
     "summary": "Fast and direct raster I/O for use with NumPy",
     "category": "geospatial",
@@ -8406,10 +9016,22 @@
     "project_url": "https://pypi.org/project/reflex/"
   },
   {
+    "name": "regex",
+    "summary": "Enhanced regular expression engine supporting Unicode properties, fuzzy matching, and timeouts.",
+    "category": "nlp",
+    "project_url": "https://pypi.org/project/regex/"
+  },
+  {
     "name": "replicate",
     "summary": "Python client for Replicate",
     "category": "general",
     "project_url": "https://pypi.org/project/replicate/"
+  },
+  {
+    "name": "reportlab",
+    "summary": "Industry-standard Python library for programmatically generating complex PDF documents and reports.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/reportlab/"
   },
   {
     "name": "requests",
@@ -8422,6 +9044,12 @@
     "summary": "A unified API for various document re-ranking models.",
     "category": "ai",
     "project_url": "https://pypi.org/project/rerankers/"
+  },
+  {
+    "name": "resend",
+    "summary": "Modern developer email API SDK with React/HTML templating support.",
+    "category": "integration",
+    "project_url": "https://pypi.org/project/resend/"
   },
   {
     "name": "responder",
@@ -8442,10 +9070,18 @@
     "project_url": "https://pypi.org/project/respx/"
   },
   {
+    "name": "retell-sdk",
+    "summary": "Official Retell AI Python SDK for building, deploying, and managing telephony voice agents.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/retell-sdk/"
+  },
+  {
     "name": "rich",
     "summary": "Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal",
     "category": "cli",
-    "project_url": "https://pypi.org/project/rich/"
+    "project_url": "https://pypi.org/project/rich/",
+    "stars": 58166,
+    "forks": 2601
   },
   {
     "name": "rich-click",
@@ -8469,7 +9105,9 @@
     "name": "ruff",
     "summary": "An extremely fast Python linter and code formatter, written in Rust.",
     "category": "quality",
-    "project_url": "https://pypi.org/project/ruff/"
+    "project_url": "https://pypi.org/project/ruff/",
+    "stars": 52100,
+    "forks": 2856
   },
   {
     "name": "s3fs",
@@ -8479,15 +9117,27 @@
   },
   {
     "name": "safetensors",
-    "summary": "PyPI package.",
-    "category": "data",
+    "summary": "Fast, zero-copy, memory-safe tensor serialization format from Hugging Face for ML weights.",
+    "category": "ml",
     "project_url": "https://pypi.org/project/safetensors/"
+  },
+  {
+    "name": "sambanova",
+    "summary": "Official SambaNova Cloud Python SDK for fast open-weight LLM inference and agent APIs.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/sambanova/"
   },
   {
     "name": "sanic",
     "summary": "A web server and web framework that's written to go fast. Build fast. Run fast.",
     "category": "web",
     "project_url": "https://pypi.org/project/sanic/"
+  },
+  {
+    "name": "sarvamai",
+    "summary": "Official Sarvam AI Python SDK for Indic speech-to-text, text-to-speech, translation, and multilingual voice agent LLMs.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/sarvamai/"
   },
   {
     "name": "scikit-image",
@@ -8499,7 +9149,9 @@
     "name": "scikit-learn",
     "summary": "A set of python modules for machine learning and data mining",
     "category": "ml",
-    "project_url": "https://pypi.org/project/scikit-learn/"
+    "project_url": "https://pypi.org/project/scikit-learn/",
+    "stars": 68677,
+    "forks": 27841
   },
   {
     "name": "scikit-optimize",
@@ -8526,6 +9178,12 @@
     "project_url": "https://pypi.org/project/seaborn/"
   },
   {
+    "name": "selectolax",
+    "summary": "Ultra-fast HTML5 parser in Cython/Lexbor for high-throughput web scraping.",
+    "category": "scraping",
+    "project_url": "https://pypi.org/project/selectolax/"
+  },
+  {
     "name": "selenium",
     "summary": "Official Python bindings for Selenium WebDriver",
     "category": "testing",
@@ -8535,7 +9193,9 @@
     "name": "semantic-kernel",
     "summary": "Semantic Kernel Python SDK",
     "category": "general",
-    "project_url": "https://pypi.org/project/semantic-kernel/"
+    "project_url": "https://pypi.org/project/semantic-kernel/",
+    "stars": 28908,
+    "forks": 4933
   },
   {
     "name": "sendgrid",
@@ -8547,7 +9207,9 @@
     "name": "sentence-transformers",
     "summary": "Embeddings, Retrieval, and Reranking",
     "category": "nlp",
-    "project_url": "https://pypi.org/project/sentence-transformers/"
+    "project_url": "https://pypi.org/project/sentence-transformers/",
+    "stars": 19423,
+    "forks": 3166
   },
   {
     "name": "sentry-sdk",
@@ -8562,6 +9224,14 @@
     "project_url": "https://pypi.org/project/setuptools/"
   },
   {
+    "name": "sglang",
+    "summary": "High-throughput serving and structured generation runtime for large language and multimodal models.",
+    "category": "ml",
+    "project_url": "https://pypi.org/project/sglang/",
+    "stars": 40167,
+    "forks": 11925
+  },
+  {
     "name": "shapely",
     "summary": "Manipulation and analysis of geometric objects",
     "category": "geospatial",
@@ -8572,6 +9242,14 @@
     "summary": "A web development framework for Python.",
     "category": "apps",
     "project_url": "https://pypi.org/project/shiny/"
+  },
+  {
+    "name": "silero-vad",
+    "summary": "Pre-trained enterprise-grade Voice Activity Detection (VAD) model for real-time speech and voice agent pipelines.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/silero-vad/",
+    "stars": 10973,
+    "forks": 945
   },
   {
     "name": "skypilot",
@@ -8589,19 +9267,27 @@
     "name": "smolagents",
     "summary": "🤗 smolagents: a barebones library for agents. Agents write python code to call tools or orchestrate other agents.",
     "category": "ai",
-    "project_url": "https://pypi.org/project/smolagents/"
+    "project_url": "https://pypi.org/project/smolagents/",
+    "stars": 30955,
+    "forks": 3387
   },
   {
     "name": "solana",
-    "summary": "Solana.py",
+    "summary": "Solana Python SDK for RPC clients, transactions, accounts, and on-chain blockchain programs.",
     "category": "blockchain",
     "project_url": "https://pypi.org/project/solana/"
   },
   {
     "name": "solara",
-    "summary": "PyPI package.",
+    "summary": "Pure-Python reactive web framework for interactive data apps, dashboards, and Jupyter UIs.",
     "category": "apps",
     "project_url": "https://pypi.org/project/solara/"
+  },
+  {
+    "name": "sounddevice",
+    "summary": "Play and record NumPy audio streams cross-platform using PortAudio for local voice agents.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/sounddevice/"
   },
   {
     "name": "soundfile",
@@ -8625,13 +9311,43 @@
     "name": "sqlalchemy",
     "summary": "Database Abstraction Library",
     "category": "database",
-    "project_url": "https://pypi.org/project/SQLAlchemy/"
+    "project_url": "https://pypi.org/project/SQLAlchemy/",
+    "stars": 12376,
+    "forks": 1907
+  },
+  {
+    "name": "sqlfluff",
+    "summary": "Configurable SQL linter and auto-formatter supporting Postgres, Snowflake, BigQuery, and DuckDB.",
+    "category": "quality",
+    "project_url": "https://pypi.org/project/sqlfluff/"
   },
   {
     "name": "sqlglot",
     "summary": "An easily customizable SQL parser and transpiler",
     "category": "database",
     "project_url": "https://pypi.org/project/sqlglot/"
+  },
+  {
+    "name": "sqlite-vec",
+    "summary": "Zero-dependency SQLite extension adding fast local vector similarity search.",
+    "category": "vector",
+    "project_url": "https://pypi.org/project/sqlite-vec/",
+    "stars": 8322,
+    "forks": 377
+  },
+  {
+    "name": "sqlmodel",
+    "summary": "SQL databases in Python combining SQLAlchemy ORM power with Pydantic validation.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/sqlmodel/",
+    "stars": 18886,
+    "forks": 909
+  },
+  {
+    "name": "stagehand",
+    "summary": "AI-powered browser automation SDK combining Playwright reliability with LLM-driven actions and extraction.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/stagehand/"
   },
   {
     "name": "starlette",
@@ -8646,6 +9362,14 @@
     "project_url": "https://pypi.org/project/statsmodels/"
   },
   {
+    "name": "strands-agents",
+    "summary": "Model-driven AWS Strands Agents SDK for building production agentic AI workflows with MCP and tool calling.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/strands-agents/",
+    "stars": 9562,
+    "forks": 1703
+  },
+  {
     "name": "strawberry-graphql",
     "summary": "A library for creating GraphQL APIs",
     "category": "web",
@@ -8655,7 +9379,9 @@
     "name": "streamlit",
     "summary": "A faster way to build and share data apps",
     "category": "visualization",
-    "project_url": "https://pypi.org/project/streamlit/"
+    "project_url": "https://pypi.org/project/streamlit/",
+    "stars": 46951,
+    "forks": 4506
   },
   {
     "name": "stripe",
@@ -8670,6 +9396,26 @@
     "project_url": "https://pypi.org/project/structlog/"
   },
   {
+    "name": "supabase",
+    "summary": "Official Supabase Python client for Postgres, Auth, Storage, Edge Functions, and Realtime.",
+    "category": "cloud",
+    "project_url": "https://pypi.org/project/supabase/"
+  },
+  {
+    "name": "surrealdb",
+    "summary": "Official Python SDK for the SurrealDB multi-model document, graph, and vector database.",
+    "category": "database",
+    "project_url": "https://pypi.org/project/surrealdb/"
+  },
+  {
+    "name": "surya-ocr",
+    "summary": "Multilingual document OCR, layout detection, reading-order analysis, and table recognition.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/surya-ocr/",
+    "stars": 21689,
+    "forks": 1580
+  },
+  {
     "name": "sympy",
     "summary": "Computer algebra system (CAS) in Python",
     "category": "data",
@@ -8682,10 +9428,28 @@
     "project_url": "https://pypi.org/project/tables/"
   },
   {
+    "name": "tabulate",
+    "summary": "Pretty-print tabular data in plain text, Markdown, grid, and ASCII table formats.",
+    "category": "cli",
+    "project_url": "https://pypi.org/project/tabulate/"
+  },
+  {
     "name": "tantivy",
     "summary": "Official Python bindings for the Tantivy search engine",
     "category": "general",
     "project_url": "https://pypi.org/project/tantivy/"
+  },
+  {
+    "name": "tavily-python",
+    "summary": "Official Tavily Search API client built specifically for AI agents and real-time grounded RAG research.",
+    "category": "search",
+    "project_url": "https://pypi.org/project/tavily-python/"
+  },
+  {
+    "name": "temporalio",
+    "summary": "Durable workflow execution SDK for reliable distributed microservices and AI agents.",
+    "category": "workflow",
+    "project_url": "https://pypi.org/project/temporalio/"
   },
   {
     "name": "tenacity",
@@ -8715,7 +9479,9 @@
     "name": "textual",
     "summary": "Modern Text User Interface framework",
     "category": "cli",
-    "project_url": "https://pypi.org/project/textual/"
+    "project_url": "https://pypi.org/project/textual/",
+    "stars": 37955,
+    "forks": 1483
   },
   {
     "name": "textual-dev",
@@ -8742,6 +9508,12 @@
     "project_url": "https://pypi.org/project/tiktoken/"
   },
   {
+    "name": "time-machine",
+    "summary": "Fast C-backed time-travel mocking library for deterministic datetime tests.",
+    "category": "testing",
+    "project_url": "https://pypi.org/project/time-machine/"
+  },
+  {
     "name": "timm",
     "summary": "PyTorch Image Models",
     "category": "ml",
@@ -8755,7 +9527,7 @@
   },
   {
     "name": "tokenizers",
-    "summary": "PyPI package.",
+    "summary": "Blazing-fast Rust-backed text tokenizers from Hugging Face for LLMs and NLP pipelines.",
     "category": "nlp",
     "project_url": "https://pypi.org/project/tokenizers/"
   },
@@ -8772,10 +9544,18 @@
     "project_url": "https://pypi.org/project/tomli-w/"
   },
   {
+    "name": "tomlkit",
+    "summary": "Style-preserving TOML parser and writer for editing pyproject.toml and config files.",
+    "category": "configuration",
+    "project_url": "https://pypi.org/project/tomlkit/"
+  },
+  {
     "name": "torch",
     "summary": "Tensors and Dynamic neural networks in Python with strong GPU acceleration",
     "category": "ml",
-    "project_url": "https://pypi.org/project/torch/"
+    "project_url": "https://pypi.org/project/torch/",
+    "stars": 106292,
+    "forks": 30348
   },
   {
     "name": "torchao",
@@ -8814,16 +9594,30 @@
     "project_url": "https://pypi.org/project/tox/"
   },
   {
+    "name": "tqdm",
+    "summary": "Fast, extensible progress bar wrapper for loops, downloads, and CLI pipelines.",
+    "category": "cli",
+    "project_url": "https://pypi.org/project/tqdm/"
+  },
+  {
     "name": "traceloop-sdk",
     "summary": "Traceloop Software Development Kit (SDK) for Python",
     "category": "observability",
     "project_url": "https://pypi.org/project/traceloop-sdk/"
   },
   {
+    "name": "trafilatura",
+    "summary": "Web scraping and clean article/text extraction library ideal for NLP and RAG ingestion.",
+    "category": "scraping",
+    "project_url": "https://pypi.org/project/trafilatura/"
+  },
+  {
     "name": "transformers",
     "summary": "Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training.",
     "category": "ml",
-    "project_url": "https://pypi.org/project/transformers/"
+    "project_url": "https://pypi.org/project/transformers/",
+    "stars": 170196,
+    "forks": 35598
   },
   {
     "name": "trio",
@@ -8862,6 +9656,14 @@
     "project_url": "https://pypi.org/project/txtai/"
   },
   {
+    "name": "ty",
+    "summary": "Extremely fast Python type checker and language server written in Rust by Astral.",
+    "category": "quality",
+    "project_url": "https://pypi.org/project/ty/",
+    "stars": 20745,
+    "forks": 373
+  },
+  {
     "name": "typeguard",
     "summary": "Run-time type checker for Python",
     "category": "quality",
@@ -8870,8 +9672,10 @@
   {
     "name": "typer",
     "summary": "Typer, build great CLIs. Easy to code. Based on Python type hints.",
-    "category": "database",
-    "project_url": "https://pypi.org/project/typer/"
+    "category": "cli",
+    "project_url": "https://pypi.org/project/typer/",
+    "stars": 20622,
+    "forks": 1088
   },
   {
     "name": "typer-cli",
@@ -8913,7 +9717,9 @@
     "name": "unstructured",
     "summary": "A library that prepares raw documents for downstream ML tasks.",
     "category": "docs",
-    "project_url": "https://pypi.org/project/unstructured/"
+    "project_url": "https://pypi.org/project/unstructured/",
+    "stars": 16022,
+    "forks": 1473
   },
   {
     "name": "unstructured-client",
@@ -8922,10 +9728,18 @@
     "project_url": "https://pypi.org/project/unstructured-client/"
   },
   {
+    "name": "usearch",
+    "summary": "Ultra-fast SIMD-accelerated approximate nearest neighbor vector search engine.",
+    "category": "vector",
+    "project_url": "https://pypi.org/project/usearch/"
+  },
+  {
     "name": "uv",
     "summary": "An extremely fast Python package and project manager, written in Rust.",
     "category": "testing",
-    "project_url": "https://pypi.org/project/uv/"
+    "project_url": "https://pypi.org/project/uv/",
+    "stars": 93753,
+    "forks": 3964
   },
   {
     "name": "uv-add-complete",
@@ -8940,10 +9754,22 @@
     "project_url": "https://pypi.org/project/uvicorn/"
   },
   {
+    "name": "uvloop",
+    "summary": "Ultra-fast Cython replacement for the asyncio event loop built on libuv.",
+    "category": "networking",
+    "project_url": "https://pypi.org/project/uvloop/"
+  },
+  {
     "name": "vaex",
     "summary": "Out-of-Core DataFrames to visualize and explore big tabular datasets",
     "category": "data",
     "project_url": "https://pypi.org/project/vaex/"
+  },
+  {
+    "name": "vapi-server-sdk",
+    "summary": "Server-side Python SDK for Vapi real-time voice AI assistants, outbound phone calls, and webhooks.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/vapi-server-sdk/"
   },
   {
     "name": "vcrpy",
@@ -8961,7 +9787,17 @@
     "name": "vllm",
     "summary": "A high-throughput and memory-efficient inference and serving engine for LLMs",
     "category": "database",
-    "project_url": "https://pypi.org/project/vllm/"
+    "project_url": "https://pypi.org/project/vllm/",
+    "stars": 99509,
+    "forks": 26752
+  },
+  {
+    "name": "vocode",
+    "summary": "Open-source framework for building voice-based LLM agents for phone calls, Zoom, and streaming audio conversations.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/vocode/",
+    "stars": 3816,
+    "forks": 657
   },
   {
     "name": "voluptuous",
@@ -8971,13 +9807,13 @@
   },
   {
     "name": "voyageai",
-    "summary": "PyPI package.",
-    "category": "apps",
+    "summary": "Official Voyage AI Python client for high-accuracy text embeddings and retrieval reranking.",
+    "category": "ai",
     "project_url": "https://pypi.org/project/voyageai/"
   },
   {
     "name": "vulture",
-    "summary": "Find dead code",
+    "summary": "Static analysis tool that finds unused dead code across Python codebases.",
     "category": "quality",
     "project_url": "https://pypi.org/project/vulture/"
   },
@@ -8988,16 +9824,32 @@
     "project_url": "https://pypi.org/project/wandb/"
   },
   {
+    "name": "weasyprint",
+    "summary": "Modern HTML and CSS to PDF rendering engine for invoices, reports, and styled documents.",
+    "category": "docs",
+    "project_url": "https://pypi.org/project/weasyprint/",
+    "stars": 9871,
+    "forks": 938
+  },
+  {
     "name": "weaviate-client",
     "summary": "A python native Weaviate client",
     "category": "vector",
-    "project_url": "https://pypi.org/project/weaviate-client/"
+    "project_url": "https://pypi.org/project/weaviate-client/",
+    "stars": 233,
+    "forks": 192
   },
   {
     "name": "web3",
     "summary": "web3: A Python library for interacting with Ethereum",
     "category": "blockchain",
     "project_url": "https://pypi.org/project/web3/"
+  },
+  {
+    "name": "webrtcvad",
+    "summary": "Fast Python bindings to the Google WebRTC Voice Activity Detector for filtering speech from silence.",
+    "category": "media",
+    "project_url": "https://pypi.org/project/webrtcvad/"
   },
   {
     "name": "websockets",
@@ -9015,7 +9867,9 @@
     "name": "whisperx",
     "summary": "Time-Accurate Automatic Speech Recognition using Whisper.",
     "category": "nlp",
-    "project_url": "https://pypi.org/project/whisperx/"
+    "project_url": "https://pypi.org/project/whisperx/",
+    "stars": 27120,
+    "forks": 2818
   },
   {
     "name": "whoosh",
@@ -9034,6 +9888,12 @@
     "summary": "sketching library of whylogs",
     "category": "general",
     "project_url": "https://pypi.org/project/whylogs-sketching/"
+  },
+  {
+    "name": "xarray",
+    "summary": "Labeled N-dimensional arrays and datasets for climate, geospatial, and scientific computing.",
+    "category": "scientific",
+    "project_url": "https://pypi.org/project/xarray/"
   },
   {
     "name": "xformers",
@@ -9076,5 +9936,11 @@
     "summary": "ZenML: MLOps for Reliable AI: from Classical AI to Agents.",
     "category": "workflow",
     "project_url": "https://pypi.org/project/zenml/"
+  },
+  {
+    "name": "zep-cloud",
+    "summary": "Long-term temporal memory and knowledge-graph layer for stateful AI agents and assistants.",
+    "category": "ai",
+    "project_url": "https://pypi.org/project/zep-cloud/"
   }
 ]

@@ -1,6 +1,6 @@
 [project]
 name = "uv-add-complete"
-version = "0.1.9"
+version = "0.2.0"
 description = "Fast dependency suggestions and shell completion for uv add"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,6 +18,9 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = []
+
+[project.optional-dependencies]
+rag = ["fastembed>=0.4"]
 
 [project.scripts]
 uv-aide = "uv_aide.cli:main"

@@ -4,10 +4,11 @@
 ![Python](https://img.shields.io/pypi/pyversions/uv-add-complete?style=flat-square&label=PYTHON&labelColor=0d130e&color=4a6b4a)
 ![Smoke](https://img.shields.io/github/actions/workflow/status/kavangajera/uv-aide/smoke.yml?branch=master&style=flat-square&label=CI%20SMOKE&labelColor=0d130e&color=73a873)
 ![License](https://img.shields.io/badge/LICENSE-MIT-5f875f?style=flat-square&labelColor=0d130e)
-![Catalog](https://img.shields.io/badge/CATALOG-1%2C500%2B%20PKGS-87af5f?style=flat-square&labelColor=0d130e)
-![Dependencies](https://img.shields.io/badge/DEPS-ZERO-87d787?style=flat-square&labelColor=0d130e)
+![Catalog](https://img.shields.io/badge/CATALOG-1%2C626%20PKGS-87af5f?style=flat-square&labelColor=0d130e)
+![RAG](https://img.shields.io/badge/RAG-BGE--SMALL%20INT8-44d7d7?style=flat-square&labelColor=0d130e)
+![Dependencies](https://img.shields.io/badge/CORE%20DEPS-ZERO-87d787?style=flat-square&labelColor=0d130e)
 
-> **Tactical dependency radar for `uv add`.** Press `Tab`, lock onto the right package, drop it straight into your command line.
+> **Tactical dependency radar + local AI search for `uv add`.** Press `Tab` for instant package discovery, or run **`uvpy ai search --rag`** to combine semantic cosine RAG, GitHub stars/forks, and your local `Qwen3.5-9B-MLX-4bit` model inside the same HUD.
 
 ![UV-AIDE Tactical Green HUD](https://raw.githubusercontent.com/kavangajera/uv-aide/master/docs/assets/completion-ui.png)
 
@@ -15,43 +16,56 @@
 
 ## `[ 01 // MISSION ]`
 
-`uv` installs packages in milliseconds, but remembering exact dependency names breaks flow:
+`uv` installs packages in milliseconds, but finding the *right* library breaks flow:
 
 ```console
 uv add py<Tab>
-uv add lan<Tab>
+uvpy ai search "for building voice agentic pipelines" --rag
 ```
 
-`uv-add-complete` intercepts `uv add` right in your shell and launches a **zero-dependency, offline Tactical Phosphor HUD** backed by a pre-indexed trie of **1,500+ curated Python packages** — complete with distinct per-category colors, single-column tactical icons, wrapped descriptions, and live `uv add <pkg>` / PyPI previews.
+`uv-add-complete` brings a **zero-dependency, offline Tactical Phosphor HUD** backed by **1,626 curated Python packages**, **31 color-coded categories with unique icons**, **verified GitHub stars & forks** on flagship libraries, a **610 KB `int8` semantic embedding index**, and **optional local AI reranking** via `mlx_lm.server`.
 
-## `[ 02 // CAPABILITIES ]`
+## `[ 02 // AI RADAR // v0.2.0 ]`
 
-- **Direct `uv add <Tab>` HUD** — enabled by default via `uvpy init --yes` on Zsh and PowerShell (opt out with `--no-tab-ui`).
-- **Bulletproof navigation** — unbuffered POSIX escape handling (`↑` / `↓`, `j` / `k`, `Tab` / `Shift+Tab`, `Home` / `End`, `Enter` to lock, `Esc` / `q` / `Ctrl-C` to abort).
-- **31 color-coded categories with unique icons** — scan `data`, `ai`, `vector`, `security`, `web`, `testing`, `configuration`, and more at a glance.
-- **Zero-dependency & offline** — runs on Python stdlib with a bundled JSON catalog; zero network calls on every `Tab` press.
-- **Cross-shell & CI-friendly** — PowerShell, `pwsh`, Zsh, Bash, and Fish support; automatically strips ANSI codes when piped, when `TERM=dumb`, or when `NO_COLOR` is set.
+![UV-AIDE AI Radar HUD](https://raw.githubusercontent.com/kavangajera/uv-aide/master/docs/assets/ai-radar-ui.png)
+
+```text
+User intent → _SearchIndex (0.3ms) + optional BAAI/bge-small-en-v1.5 cosine RAG
+           → RRF fusion (top 10 + ★/⑂) → Qwen3.5-9B-MLX-4bit tool-calling rerank
+           → Verified catalog check (zero hallucinated names) → Top 5 HUD
+```
+
+- **In-HUD search bar (`◈ AI SEARCH ▸`)** — type smoothly with zero flicker; hit `Enter` to trigger the animated radar sweep and swap in the verified top 5.
+- **Optional `--rag` semantic search** — uses `BAAI/bge-small-en-v1.5` (`fastembed` ONNX on CPU, no PyTorch) over bundled `int8` unit vectors (`610 KB`) fused via Reciprocal Rank Fusion (RRF).
+- **Hardware-gated local MLX server** — `uvpy ai status` and `uvpy ai start` enforce **Apple Silicon (`Darwin/arm64`) + `≥ 16 GB` RAM + `≥ 10 GB` free disk** before offering to install `mlx-lm` or launch `mlx-community/Qwen3.5-9B-MLX-4bit`.
+- **Popularity-aware ranking** — blends verified GitHub stars and forks (`log1p(stars + 2 * forks)`) so battle-tested libraries surface above obscure wrappers.
+- **Zero-dependency core** — base install stays `dependencies = []`; `fastembed` is strictly opt-in via `[rag]`.
 
 ## `[ 03 // FIELD DEPLOYMENT ]`
 
-### Global install (recommended)
+### Global install (core, zero deps)
 
 ```console
-uv tool install --force "uv-add-complete>=0.1.9"
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete==0.2.0"
 uvpy init --yes
 ```
 
-Restart your shell, then type:
+### With semantic cosine RAG (`--rag`)
 
 ```console
-uv add py<Tab>
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete[rag]==0.2.0"
+uvpy init --yes
 ```
 
-### Project-local install
+Restart your shell, then try:
 
 ```console
-uv add "uv-add-complete>=0.1.9"
-uv run uvpy init --yes
+uv add py<Tab>                                            # Instant Tactical HUD
+uvpy ai status                                            # Check RAM/disk/MLX gate
+uvpy ai start                                             # Launch local Qwen3.5 server
+uvpy ai search                                            # Interactive AI search bar
+uvpy ai search "for building voice agentic pipelines" --rag
+uvpy ai stop                                              # Stop managed server
 ```
 
 ### Shell targeting
@@ -62,12 +76,7 @@ uvpy init --shell powershell --yes
 uvpy init --shell pwsh --yes
 uvpy init --shell bash --yes
 uvpy init --shell fish --yes
-```
-
-Prefer plain native shell completion without the full HUD picker?
-
-```console
-uvpy init --yes --no-tab-ui
+uvpy init --yes --no-tab-ui                               # Plain native completion
 ```
 
 ## `[ 04 // TACTICAL HUD CONTROLS ]`
@@ -77,8 +86,10 @@ uvpy init --yes --no-tab-ui
 | `↓` / `j` / `Tab` / `Ctrl-N` | Next target |
 | `↑` / `k` / `Shift+Tab` / `Ctrl-P` | Previous target |
 | `Home` / `End` | Jump to first / last target |
-| `Enter` | Lock target and insert into `uv add` |
-| `Esc` / `q` / `Ctrl-C` | Abort cleanly |
+| `/` | Focus `◈ AI SEARCH ▸` bar (no table flicker while typing) |
+| `Ctrl-A` | Run AI Radar on the current search bar text |
+| `Enter` | Run AI search (when editing) or lock `uv add <pkg>` |
+| `Esc` / `q` / `Ctrl-C` | Unfocus search bar or abort cleanly |
 
 ## `[ 05 // CATEGORY RADAR LEGEND ]`
 
@@ -86,12 +97,12 @@ Every catalog category renders with its own distinct ANSI 256-color and single-c
 
 | Badge | Role | Badge | Role | Badge | Role |
 |---|---|---|---|---|---|
-| `[◆ ai]` | AI & LLM frameworks | `[▤ data]` | DataFrames & ETL | `[❖ security]` | Auth & crypto |
+| `[◆ ai]` | AI, agents & voice | `[▤ data]` | DataFrames & ETL | `[❖ security]` | Auth & crypto |
 | `[◈ ml]` | Machine learning | `[≡ database]` | SQL & ORMs | `[◐ observability]` | Tracing & telemetry |
 | `[✦ nlp]` | Language tooling | `[⌖ search]` | Search engines | `[✧ testing]` | Test suites |
-| `[△ vector]` | Vector databases | `[◎ web]` | Web & APIs | `[▪ configuration]` | Settings & env |
-| `[∆ scientific]` | Scientific compute | `[⇄ networking]` | HTTP & sockets | `[❯ cli]` | Terminal CLIs |
-| `[⊕ geospatial]` | Maps & GIS | `[▲ cloud]` | Cloud SDKs | `[↻ workflow]` | Orchestration |
+| `[△ vector]` | Vector DBs & RAG | `[◎ web]` | Web & APIs | `[▪ configuration]` | Settings & env |
+| `[∆ scientific]` | Scientific compute | `[⇄ networking]` | WebRTC & sockets | `[❯ cli]` | Terminal CLIs |
+| `[⊕ geospatial]` | Maps & GIS | `[▲ cloud]` | Cloud & sandboxes | `[↻ workflow]` | Orchestration |
 
 Plus `docs [☰]`, `evaluation [✓]`, `quality [★]`, `integration [⊞]`, `visualization [◢]`, `apps [▣]`, `packaging [▫]`, `media [▷]`, `finance [¤]`, `blockchain [◇]`, `scraping [↓]`, `utility [∙]`, and `general [○]`.
 
@@ -100,32 +111,36 @@ Plus `docs [☰]`, `evaluation [✓]`, `quality [★]`, `integration [⊞]`, `vi
 | Shell | Default `uv add <Tab>` Experience |
 |---|---|
 | **Zsh** | Full Tactical Phosphor HUD via ZLE (`--no-tab-ui` uses green `complist` menu) |
-| **PowerShell / `pwsh`** | Tactical green `PSReadLine` HUD with VT 256-color + PS 5.1 fallback |
+| **PowerShell / `pwsh`** | Tactical green `PSReadLine` HUD with VT 256-color category icons + PS 5.1 fallback |
 | **Bash** | Native `COMPREPLY` package completion |
 | **Fish** | Native described completion (`category: summary`) |
 
 ## `[ 07 // CLI COMMANDS ]`
 
 ```console
+uvpy ai status                                # Hardware specs & 16GB RAM gate
+uvpy ai start                                 # Start managed mlx_lm.server
+uvpy ai stop                                  # Stop managed mlx_lm.server
+uvpy ai search                                # Open interactive AI search HUD
+uvpy ai search "pdf parsing for rag" --rag    # RAG + popularity + AI rerank
+uvpy ai search "voice agents" --rag --no-ai   # Instant 0.4s offline RAG + RRF
+uvpy ai search "pdf ocr" --think              # Enable Qwen thinking mode
 uvpy add py --list                            # Framed tactical intel table
-uvpy add py                                   # Interactive picker standalone
 uvpy _complete add fast --format names        # Plain names for scripts
-uvpy _complete add fast --format json         # Structured JSON metadata
-uv-aide suggest lang --limit 10               # Prefix query from catalog
 uv-aide packages                              # List entire offline catalog
 ```
 
 ## `[ 08 // OFFLINE INTEL CATALOG ]`
 
-Stored at `src/uv_aide/data/packages.json`:
+Bundled inside `src/uv_aide/data/`:
+- `packages.json` — **1,626** curated records including modern voice agents (`pipecat-ai`, `livekit-agents`, `vocode`, `sarvamai`, `cartesia`, `fastrtc`, `silero-vad`, `bolna`), agentic frameworks (`langgraph`, `pydantic-ai`, `google-adk`, `strands-agents`, `claude-agent-sdk`, `browser-use`, `crawl4ai`, `e2b`), PDF/OCR (`pymupdf`, `docling`, `markitdown`, `marker-pdf`, `surya-ocr`, `paddleocr`, `kreuzberg`), and RAG/vector DBs (`lancedb`, `chromadb`, `qdrant-client`, `milvus-lite`, `sqlite-vec`, `fastembed`, `flashrank`).
+- `embeddings.bin` (`610 KB`) + `embeddings_meta.json` (`47 KB`) — quantized `int8` unit vectors built with `BAAI/bge-small-en-v1.5`.
 
-```json
-{
-  "name": "fastapi",
-  "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
-  "category": "web",
-  "project_url": "https://pypi.org/project/fastapi/"
-}
+Regenerate embeddings after editing `packages.json`:
+
+```console
+uv sync --extra rag
+.venv/bin/python scripts/build_embeddings.py
 ```
 
 ## `[ 09 // DEVELOPMENT & RELEASE ]`
@@ -137,15 +152,7 @@ uv run ruff check .
 uv build
 ```
 
-Releases publish to PyPI automatically via GitHub Actions + Trusted Publishing:
-
-```console
-uv version 0.1.9
-git add .
-git commit -m "feat(ui): fix arrow navigation, add category icons and colors"
-git push
-gh release create v0.1.9 --title "v0.1.9" --notes "Release notes"
-```
+Releases publish to PyPI automatically via GitHub Actions + Trusted Publishing.
 
 ## `[ 10 // LINKS ]`
 
