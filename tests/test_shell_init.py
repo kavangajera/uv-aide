@@ -74,7 +74,9 @@ def test_render_shell_completion_supports_common_shells() -> None:
     assert "--format zsh" in zsh_completion
     assert "zmodload -i zsh/complist" in zsh_completion
     assert "menu select=1" in zsh_completion
-    assert "format '%F{39}curated uv packages%f'" in zsh_completion
+    assert "UV-AIDE // PKG RADAR" in zsh_completion
+    assert "list-colors" in zsh_completion
+    assert "ma=48;5;22;38;5;120;1" in zsh_completion
     assert "_describe -t uvpy-packages 'packages' packages -V uvpy-packages" in (
         zsh_completion
     )
@@ -128,6 +130,26 @@ def test_install_completion_can_enable_powershell_tab_ui(tmp_path) -> None:
     assert "Invoke-UvpyTabUi" in content
     assert "PACKAGE             CATEGORY       DESCRIPTION" in content
     assert "'>'" in content
+    assert "UV-AIDE // PKG RADAR" in content
+    assert "SupportsVirtualTerminal" in content
+
+
+def test_install_completion_can_enable_zsh_tab_ui(tmp_path) -> None:
+    profile_path = tmp_path / ".zshrc"
+
+    result = install_completion(
+        shell="zsh",
+        profile_path=profile_path,
+        yes=True,
+        command_path="uvpy",
+        tab_ui=True,
+    )
+
+    content = profile_path.read_text(encoding="utf-8")
+    assert result.changed is True
+    assert "zle -N _uvpy_tab_ui" in content
+    assert "bindkey '^I' _uvpy_tab_ui" in content
+    assert "--pick --limit 10" in content
 
 
 def test_install_completion_is_idempotent(tmp_path) -> None:
@@ -158,6 +180,43 @@ def test_uvpy_init_updates_explicit_profile(capsys, tmp_path) -> None:
     assert "completion powershell | Invoke-Expression" in profile_path.read_text(
         encoding="utf-8"
     )
+
+
+def test_uvpy_init_enables_tab_ui_by_default(capsys, tmp_path) -> None:
+    profile_path = tmp_path / ".zshrc"
+
+    exit_code = uvpy_main(
+        ["init", "--shell", "zsh", "--profile", str(profile_path), "--yes"]
+    )
+
+    output = capsys.readouterr().out
+    content = profile_path.read_text(encoding="utf-8")
+    assert exit_code == 0
+    assert "Shell profile updated." in output
+    assert "zle -N _uvpy_tab_ui" in content
+    assert "bindkey '^I' _uvpy_tab_ui" in content
+
+
+def test_uvpy_init_can_disable_tab_ui(capsys, tmp_path) -> None:
+    profile_path = tmp_path / ".zshrc"
+
+    exit_code = uvpy_main(
+        [
+            "init",
+            "--shell",
+            "zsh",
+            "--profile",
+            str(profile_path),
+            "--yes",
+            "--no-tab-ui",
+        ]
+    )
+
+    output = capsys.readouterr().out
+    content = profile_path.read_text(encoding="utf-8")
+    assert exit_code == 0
+    assert "Shell profile updated." in output
+    assert "_uvpy_tab_ui" not in content
 
 
 def test_uvpy_init_can_enable_tab_ui(capsys, tmp_path) -> None:

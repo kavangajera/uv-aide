@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import select
 import shutil
 import sys
 import textwrap
@@ -28,12 +30,23 @@ COLUMN_GAP = "  "
 SELECTOR_FORMATS = ("selector", "table", "names", "json")
 COMPLETION_FORMATS = ("names", "json", "powershell", "fish", "zsh")
 COMPLETION_PAGE_SIZE = 5
-SELECTOR_BLUE = "\033[38;5;39m"
-SELECTOR_BOLD = "\033[1m"
-SELECTOR_DIM = "\033[2m"
-SELECTOR_RESET = "\033[0m"
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+# Tactical Phosphor (military green HUD) 256-color palette
+HUD_RESET = "\033[0m"
+HUD_BORDER = "\033[38;5;65m"
+HUD_TITLE = "\033[1;38;5;120m"
+HUD_ACCENT = "\033[38;5;143m"
+HUD_NAME = "\033[1;38;5;114m"
+HUD_TEXT = "\033[38;5;108m"
+HUD_SELECTED_BG = "\033[48;5;22m"
+HUD_SELECTED_FG = "\033[48;5;22;1;38;5;120m"
+HUD_SELECTED_TAG = "\033[22;48;5;22;38;5;143m"
+HUD_SELECTED_TEXT = "\033[22;48;5;22;38;5;150m"
 SELECTOR_CLEAR_SCREEN = "\033[2J\033[H"
-SELECTOR_HELP = "Up/Down switch  Enter choose  Esc cancel"
+ALT_SCREEN_ENTER = "\033[?1049h\033[?25l"
+ALT_SCREEN_EXIT = "\033[?25h\033[?1049l"
+MIN_DESCRIPTION_WIDTH = 18
+MAX_RENDER_WIDTH = 108
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -109,7 +122,7 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         "--format",
         choices=SELECTOR_FORMATS,
         default="selector",
-        help="Output format. Use 'selector' for the blue interactive picker.",
+        help="Output format. Use 'selector' for the tactical green picker.",
     )
     add_parser.add_argument(
         "--list",
@@ -121,6 +134,11 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         type=positive_integer,
         default=DEFAULT_RESULT_LIMIT,
         help=f"Maximum results to return (default: {DEFAULT_RESULT_LIMIT}).",
+    )
+    add_parser.add_argument(
+        "--pick",
+        action="store_true",
+        help=argparse.SUPPRESS,
     )
 
     completion_parser = subparsers.add_parser(
@@ -164,7 +182,14 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
     init_parser.add_argument(
         "--tab-ui",
         action="store_true",
-        help="Use a table-style Tab picker for uv add in PowerShell.",
+        default=True,
+        help="Enable the tactical Tab picker HUD for uv add (default).",
+    )
+    init_parser.add_argument(
+        "--no-tab-ui",
+        action="store_false",
+        dest="tab_ui",
+        help="Use plain shell completion instead of the tactical Tab HUD.",
     )
 
     internal_complete_parser = subparsers.add_parser(
@@ -325,11 +350,197 @@ def render_powershell_completion(command_path: str = "uvpy") -> str:
     return " ".join(parts)
 
 
+def should_use_color(
+    color: bool | None = None,
+    stream: TextIO | None = None,
+) -> bool:
+    """Return True when ANSI tactical styling should be emitted."""
+    if color is not None:
+        return color
+    if "NO_COLOR" in os.environ or os.environ.get("TERM") == "dumb":
+        return False
+    target = sys.stdout if stream is None else stream
+    return bool(getattr(target, "isatty", lambda: False)())
+
+
+def paint(text: str, code: str, enabled: bool) -> str:
+    """Wrap text with an ANSI SGR code when color output is enabled."""
+    if not enabled or not text:
+        return text
+    return f"{code}{text}{HUD_RESET}"
+
+
+def visible_len(text: str) -> int:
+    """Return the printable character length without ANSI escape sequences."""
+    return len(ANSI_ESCAPE_RE.sub("", text))
+
+
+def clamp_text(text: str, max_width: int) -> str:
+    """Truncate plain text with an ellipsis when it exceeds max_width."""
+    if max_width < 1:
+        return ""
+    if len(text) <= max_width:
+        return text
+    if max_width == 1:
+        return text[:1]
+    return f"{text[: max_width - 1]}…"
+
+
+def format_badge_plain(label: str) -> str:
+    """Format a bracketed tactical HUD badge."""
+    return f"[ {label} ]"
+
+
+def format_hud_top(
+    width: int,
+    title: str,
+    badges: Sequence[str],
+    *,
+    color: bool,
+) -> str:
+    """Render the top tactical box border with title and right-aligned badges."""
+    left_plain = f"┌─{format_badge_plain(title)}"
+    right_items = [format_badge_plain(badge) for badge in badges if badge]
+    right_plain = "─".join(right_items)
+    right_segment = f"{right_plain}─┐" if right_plain else "┐"
+
+    min_fill = 1
+    if len(left_plain) + min_fill + len(right_segment) > width:
+        right_segment = "┐"
+    if len(left_plain) + len(right_segment) > width:
+        available = max(width - len("┌─[  ]─┐"), 1)
+        left_plain = f"┌─{format_badge_plain(clamp_text(title, available))}"
+        right_segment = "┐"
+
+    fill_len = max(width - len(left_plain) - len(right_segment), 0)
+    fill = "─" * fill_len
+
+    if not color:
+        return f"{left_plain}{fill}{right_segment}"
+
+    parts = [
+        paint("┌─[ ", HUD_BORDER, True),
+        paint(left_plain[4:-2], HUD_TITLE, True),
+        paint(" ]", HUD_BORDER, True),
+        paint(fill, HUD_BORDER, True),
+    ]
+    if right_segment != "┐":
+        badge_parts: list[str] = []
+        for index, badge in enumerate(badges):
+            if not badge:
+                continue
+            if index:
+                badge_parts.append(paint("─", HUD_BORDER, True))
+            badge_parts.append(paint("[ ", HUD_BORDER, True))
+            badge_parts.append(paint(badge, HUD_ACCENT, True))
+            badge_parts.append(paint(" ]", HUD_BORDER, True))
+        parts.extend(badge_parts)
+        parts.append(paint("─┐", HUD_BORDER, True))
+    else:
+        parts.append(paint("┐", HUD_BORDER, True))
+    return "".join(parts)
+
+
+def format_hud_bottom(
+    width: int,
+    left_badges: Sequence[str],
+    right_badge: str = "",
+    *,
+    color: bool,
+) -> str:
+    """Render the bottom tactical box border with key hints and status."""
+    left_items = [format_badge_plain(badge) for badge in left_badges if badge]
+    left_plain = f"└─{'─'.join(left_items)}" if left_items else "└"
+    right_segment = f"{format_badge_plain(right_badge)}─┘" if right_badge else "┘"
+
+    if len(left_plain) + 1 + len(right_segment) > width:
+        left_items = left_items[:2]
+        left_plain = f"└─{'─'.join(left_items)}" if left_items else "└"
+    if len(left_plain) + 1 + len(right_segment) > width:
+        left_plain = "└"
+    if len(left_plain) + len(right_segment) > width:
+        available = max(width - 6, 1)
+        right_segment = (
+            f"{format_badge_plain(clamp_text(right_badge, available))}─┘"
+            if right_badge
+            else "┘"
+        )
+
+    fill_len = max(width - len(left_plain) - len(right_segment), 0)
+    fill = "─" * fill_len
+
+    if not color:
+        return f"{left_plain}{fill}{right_segment}"
+
+    parts: list[str] = []
+    if left_plain == "└":
+        parts.append(paint("└", HUD_BORDER, True))
+    else:
+        parts.append(paint("└─", HUD_BORDER, True))
+        shown = left_items
+        raw_labels = [badge for badge in left_badges if badge][: len(shown)]
+        for index, label in enumerate(raw_labels):
+            if index:
+                parts.append(paint("─", HUD_BORDER, True))
+            parts.append(paint("[ ", HUD_BORDER, True))
+            parts.append(paint(label, HUD_TEXT, True))
+            parts.append(paint(" ]", HUD_BORDER, True))
+    parts.append(paint(fill, HUD_BORDER, True))
+    if right_badge and right_segment != "┘":
+        trimmed = right_segment[2:-4]
+        parts.append(paint("[ ", HUD_BORDER, True))
+        parts.append(paint(trimmed, HUD_TITLE, True))
+        parts.append(paint(" ]─┘", HUD_BORDER, True))
+    else:
+        parts.append(paint("┘", HUD_BORDER, True))
+    return "".join(parts)
+
+
+def format_hud_divider(width: int, *, color: bool) -> str:
+    """Render an interior horizontal tactical frame divider."""
+    line = f"├{'─' * max(width - 2, 0)}┤"
+    return paint(line, HUD_BORDER, color)
+
+
+def format_hud_row(
+    content: str,
+    width: int,
+    *,
+    color: bool,
+    selected: bool = False,
+) -> str:
+    """Render a bordered row padded cleanly to the exact frame width."""
+    inner_width = max(width - 4, 1)
+    pad_len = max(inner_width - visible_len(content), 0)
+    padding = " " * pad_len
+
+    if not color:
+        return f"│ {content}{padding} │"
+
+    left_edge = paint("│", HUD_BORDER, True)
+    right_edge = paint("│", HUD_BORDER, True)
+    if selected:
+        return (
+            f"{left_edge}"
+            f"{HUD_SELECTED_BG} {content}{padding} {HUD_RESET}"
+            f"{right_edge}"
+        )
+    return f"{left_edge} {content}{padding} {right_edge}"
+
+
+def format_target_count(count: int) -> str:
+    """Format a zero-padded tactical match counter."""
+    noun = "TARGET" if count == 1 else "TARGETS"
+    return f"{count:02d} {noun}"
+
+
 def render_packages(
     packages: Sequence[Package],
     output_format: str,
     *,
     terminal_width: int | None = None,
+    query: str = "",
+    color: bool | None = None,
 ) -> str:
     """Render packages for a developer or shell integration."""
     if output_format == "json":
@@ -344,19 +555,27 @@ def render_packages(
     if not packages:
         return "No matching curated packages found."
 
-    width = terminal_width or shutil.get_terminal_size(fallback=(80, 24)).columns
+    use_color = should_use_color(color)
+    width = terminal_width or shutil.get_terminal_size(fallback=(88, 24)).columns
     width = max(width, MINIMUM_RENDER_WIDTH)
+    if terminal_width is None:
+        width = min(width, MAX_RENDER_WIDTH)
 
     if width < COMPACT_LAYOUT_THRESHOLD:
-        return render_compact_packages(packages, width)
+        return render_compact_packages(packages, width, color=use_color)
 
-    return render_package_table(packages, width)
+    return render_package_table(packages, width, query=query, color=use_color)
 
 
-def render_compact_packages(packages: Sequence[Package], width: int) -> str:
+def render_compact_packages(
+    packages: Sequence[Package],
+    width: int,
+    *,
+    color: bool = False,
+) -> str:
     """Render readable package blocks in a narrow terminal."""
     blocks: list[str] = []
-    description_width = width - len(COLUMN_GAP)
+    description_width = max(width - len(COLUMN_GAP), 1)
 
     for package in packages:
         description_lines = textwrap.wrap(
@@ -365,61 +584,93 @@ def render_compact_packages(packages: Sequence[Package], width: int) -> str:
             break_long_words=False,
             break_on_hyphens=False,
         )
-        block_lines = [
-            package.name,
-            f"{COLUMN_GAP}[{package.category}]",
-            *(f"{COLUMN_GAP}{line}" for line in description_lines),
+        name_line = paint(clamp_text(package.name, width), HUD_NAME, color)
+        tag = clamp_text(f"[{package.category}]", description_width)
+        category_line = f"{COLUMN_GAP}{paint(tag, HUD_ACCENT, color)}"
+        desc_lines = [
+            f"{COLUMN_GAP}{paint(clamp_text(line, description_width), HUD_TEXT, color)}"
+            for line in description_lines
         ]
+        block_lines = [name_line, category_line, *desc_lines]
         blocks.append("\n".join(block_lines))
 
     return "\n\n".join(blocks)
 
 
-def render_package_table(packages: Sequence[Package], width: int) -> str:
-    """Render a wrapped package table that fits a wide terminal."""
+def render_package_table(
+    packages: Sequence[Package],
+    width: int,
+    *,
+    query: str = "",
+    color: bool = False,
+) -> str:
+    """Render a wrapped tactical package table that fits a wide terminal."""
+    inner_width = width - 4
     name_width = max(len("PACKAGE"), *(len(package.name) for package in packages))
     category_width = max(
         len("CATEGORY"),
-        *(len(package.category) for package in packages),
+        *(len(package.category) + 2 for package in packages),
     )
     description_width = (
-        width - name_width - category_width - (2 * len(COLUMN_GAP))
+        inner_width - name_width - category_width - (2 * len(COLUMN_GAP))
     )
-    header = (
+    if description_width < MIN_DESCRIPTION_WIDTH:
+        return render_compact_packages(packages, width, color=color)
+
+    badges = [format_target_count(len(packages))]
+    if query:
+        badges.insert(0, f"Q: {query}")
+
+    header_plain = (
         f"{'PACKAGE':<{name_width}}"
         f"{COLUMN_GAP}"
         f"{'CATEGORY':<{category_width}}"
         f"{COLUMN_GAP}"
         "DESCRIPTION"
     )
-    separator = "-" * min(len(header), width)
-    lines = [header, separator]
+    lines = [
+        format_hud_top(width, "UV-AIDE // PKG INTEL", badges, color=color),
+        format_hud_row(
+            paint(header_plain, HUD_ACCENT, color),
+            width,
+            color=color,
+        ),
+        format_hud_divider(width, color=color),
+    ]
 
+    continuation_prefix = " " * (
+        name_width + category_width + (2 * len(COLUMN_GAP))
+    )
     for package in packages:
         description_lines = textwrap.wrap(
             package.summary,
             width=description_width,
             break_long_words=False,
             break_on_hyphens=False,
-        )
+        ) or [""]
+        tag = f"[{package.category}]"
+        name_cell = paint(f"{package.name:<{name_width}}", HUD_NAME, color)
+        tag_cell = paint(f"{tag:<{category_width}}", HUD_ACCENT, color)
+        first_desc = paint(description_lines[0], HUD_TEXT, color)
         lines.append(
-            f"{package.name:<{name_width}}"
-            f"{COLUMN_GAP}"
-            f"{package.category:<{category_width}}"
-            f"{COLUMN_GAP}"
-            f"{description_lines[0]}"
+            format_hud_row(
+                f"{name_cell}{COLUMN_GAP}{tag_cell}{COLUMN_GAP}{first_desc}",
+                width,
+                color=color,
+            )
         )
-        continuation_prefix = (
-            f"{'':<{name_width}}"
-            f"{COLUMN_GAP}"
-            f"{'':<{category_width}}"
-            f"{COLUMN_GAP}"
-        )
-        lines.extend(
-            f"{continuation_prefix}{description_line}"
-            for description_line in description_lines[1:]
-        )
+        for description_line in description_lines[1:]:
+            lines.append(
+                format_hud_row(
+                    f"{continuation_prefix}{paint(description_line, HUD_TEXT, color)}",
+                    width,
+                    color=color,
+                )
+            )
 
+    lines.append(
+        format_hud_bottom(width, ("uv add <package>",), "READY", color=color)
+    )
     return "\n".join(lines)
 
 
@@ -428,24 +679,72 @@ def render_package_selector(
     selected_index: int,
     *,
     terminal_width: int | None = None,
+    query: str = "",
+    color: bool | None = None,
 ) -> str:
-    """Render an ANSI package picker with a blue selected row."""
+    """Render a tactical olive/phosphor-green interactive package picker."""
     if not packages:
         return "No matching curated packages found."
 
-    width = terminal_width or shutil.get_terminal_size(fallback=(92, 24)).columns
+    use_color = ("NO_COLOR" not in os.environ) if color is None else color
+    width = terminal_width or shutil.get_terminal_size(fallback=(96, 24)).columns
     width = max(width, MINIMUM_RENDER_WIDTH)
+    if terminal_width is None:
+        width = min(width, MAX_RENDER_WIDTH)
     selected_index = max(0, min(selected_index, len(packages) - 1))
 
-    title = f"{SELECTOR_BLUE}{SELECTOR_BOLD}Select dependency{SELECTOR_RESET}"
-    help_text = f"{SELECTOR_DIM}{SELECTOR_HELP}{SELECTOR_RESET}"
-    lines = [title, help_text, ""]
+    badges = [format_target_count(len(packages))]
+    if query:
+        badges.insert(0, f"Q: {query}")
+
+    position = f"{selected_index + 1:02d}/{len(packages):02d}"
+    lines = [format_hud_top(width, "UV-AIDE // PKG RADAR", badges, color=use_color)]
 
     if width < COMPACT_LAYOUT_THRESHOLD:
-        lines.extend(render_compact_selector(packages, selected_index, width))
+        lines.extend(
+            render_compact_selector(
+                packages,
+                selected_index,
+                width,
+                color=use_color,
+            )
+        )
     else:
-        lines.extend(render_selector_table(packages, selected_index, width))
+        lines.extend(
+            render_selector_table(
+                packages,
+                selected_index,
+                width,
+                color=use_color,
+            )
+        )
 
+    active = packages[selected_index]
+    inner_width = max(width - 4, 1)
+    url_short = active.project_url.removeprefix("https://")
+    cmd_text = f"CMD: uv add {active.name}"
+    if len(cmd_text) + 5 + len(url_short) <= inner_width:
+        if use_color:
+            preview = (
+                f"{paint(cmd_text, HUD_TITLE, True)}"
+                f"{paint('  ·  ', HUD_BORDER, True)}"
+                f"{paint(url_short, HUD_TEXT, True)}"
+            )
+        else:
+            preview = f"{cmd_text}  ·  {url_short}"
+    else:
+        preview = paint(clamp_text(cmd_text, inner_width), HUD_TITLE, use_color)
+
+    lines.append(format_hud_divider(width, color=use_color))
+    lines.append(format_hud_row(preview, width, color=use_color))
+    lines.append(
+        format_hud_bottom(
+            width,
+            ("↑/↓ NAV", "↵ LOCK", "ESC ABORT"),
+            position,
+            color=use_color,
+        )
+    )
     return "\n".join(lines)
 
 
@@ -453,25 +752,50 @@ def render_compact_selector(
     packages: Sequence[Package],
     selected_index: int,
     width: int,
+    *,
+    color: bool = True,
 ) -> list[str]:
     """Render selector rows for narrow terminals."""
+    inner_width = max(width - 4, 1)
+    description_width = max(inner_width - 2, 1)
     lines: list[str] = []
-    description_width = max(width - 4, 1)
 
     for index, package in enumerate(packages):
         selected = index == selected_index
-        icon = "●" if selected else "○"
-        row_color = SELECTOR_BLUE if selected else ""
-        row_reset = SELECTOR_RESET if selected else ""
-        lines.append(f"{row_color}{icon} {package.name}{row_reset}")
-        lines.append(f"  {SELECTOR_DIM}[{package.category}]{SELECTOR_RESET}")
+        icon = "▸" if selected else "·"
+        name_text = clamp_text(f"{icon} {package.name}", inner_width)
+        tag_text = f"  [{package.category}]"
+        if color and selected:
+            row_name = f"{HUD_SELECTED_FG}{name_text}"
+            row_tag = f"{HUD_SELECTED_TAG}{tag_text}"
+        elif color:
+            clamped_name = clamp_text(package.name, max(inner_width - 2, 1))
+            row_name = (
+                f"{paint(icon, HUD_BORDER, True)} "
+                f"{paint(clamped_name, HUD_NAME, True)}"
+            )
+            row_tag = paint(clamp_text(tag_text, inner_width), HUD_ACCENT, True)
+        else:
+            row_name = name_text
+            row_tag = tag_text
+
+        lines.append(format_hud_row(row_name, width, color=color, selected=selected))
+        lines.append(format_hud_row(row_tag, width, color=color, selected=selected))
+
         description_lines = textwrap.wrap(
             package.summary,
             width=description_width,
             break_long_words=False,
             break_on_hyphens=False,
-        )
-        lines.extend(f"  {line}" for line in description_lines)
+        ) or [""]
+        for line in description_lines:
+            raw = f"  {line}"
+            styled = (
+                f"{HUD_SELECTED_TEXT}{raw}"
+                if (color and selected)
+                else paint(raw, HUD_TEXT, color)
+            )
+            lines.append(format_hud_row(styled, width, color=color, selected=selected))
 
     return lines
 
@@ -480,22 +804,27 @@ def render_selector_table(
     packages: Sequence[Package],
     selected_index: int,
     width: int,
+    *,
+    color: bool = True,
 ) -> list[str]:
-    """Render selector rows as an info table."""
+    """Render selector rows inside the tactical HUD table."""
+    inner_width = width - 4
     icon_width = 1
     name_width = max(len("PACKAGE"), *(len(package.name) for package in packages))
     category_width = max(
         len("CATEGORY"),
-        *(len(package.category) for package in packages),
+        *(len(package.category) + 2 for package in packages),
     )
-    description_width = max(
-        width
+    description_width = (
+        inner_width
         - icon_width
         - name_width
         - category_width
-        - (3 * len(COLUMN_GAP)),
-        1,
+        - (3 * len(COLUMN_GAP))
     )
+    if description_width < MIN_DESCRIPTION_WIDTH:
+        return render_compact_selector(packages, selected_index, width, color=color)
+
     header = (
         f"{'':<{icon_width}}"
         f"{COLUMN_GAP}"
@@ -505,40 +834,56 @@ def render_selector_table(
         f"{COLUMN_GAP}"
         "DESCRIPTION"
     )
-    lines = [f"{SELECTOR_DIM}{header}{SELECTOR_RESET}"]
+    lines = [
+        format_hud_row(paint(header, HUD_ACCENT, color), width, color=color),
+        format_hud_divider(width, color=color),
+    ]
+    continuation_prefix = " " * (
+        icon_width + name_width + category_width + (3 * len(COLUMN_GAP))
+    )
 
     for index, package in enumerate(packages):
         selected = index == selected_index
-        icon = "●" if selected else "○"
-        row_color = SELECTOR_BLUE if selected else ""
-        row_reset = SELECTOR_RESET if selected else ""
+        icon = "▸" if selected else "·"
+        tag = f"[{package.category}]"
         description_lines = textwrap.wrap(
             package.summary,
             width=description_width,
             break_long_words=False,
             break_on_hyphens=False,
         ) or [""]
-        prefix = (
-            f"{icon:<{icon_width}}"
-            f"{COLUMN_GAP}"
-            f"{package.name:<{name_width}}"
-            f"{COLUMN_GAP}"
-            f"{package.category:<{category_width}}"
-            f"{COLUMN_GAP}"
-        )
-        lines.append(f"{row_color}{prefix}{description_lines[0]}{row_reset}")
-        continuation_prefix = (
-            f"{'':<{icon_width}}"
-            f"{COLUMN_GAP}"
-            f"{'':<{name_width}}"
-            f"{COLUMN_GAP}"
-            f"{'':<{category_width}}"
-            f"{COLUMN_GAP}"
-        )
-        lines.extend(
-            f"{row_color}{continuation_prefix}{description_line}{row_reset}"
-            for description_line in description_lines[1:]
-        )
+
+        if color and selected:
+            first_row = (
+                f"{HUD_SELECTED_FG}{icon:<{icon_width}}{COLUMN_GAP}"
+                f"{package.name:<{name_width}}{COLUMN_GAP}"
+                f"{HUD_SELECTED_TAG}{tag:<{category_width}}{COLUMN_GAP}"
+                f"{HUD_SELECTED_TEXT}{description_lines[0]}"
+            )
+        elif color:
+            first_row = (
+                f"{paint(f'{icon:<{icon_width}}', HUD_BORDER, True)}{COLUMN_GAP}"
+                f"{paint(f'{package.name:<{name_width}}', HUD_NAME, True)}{COLUMN_GAP}"
+                f"{paint(f'{tag:<{category_width}}', HUD_ACCENT, True)}{COLUMN_GAP}"
+                f"{paint(description_lines[0], HUD_TEXT, True)}"
+            )
+        else:
+            first_row = (
+                f"{icon:<{icon_width}}{COLUMN_GAP}"
+                f"{package.name:<{name_width}}{COLUMN_GAP}"
+                f"{tag:<{category_width}}{COLUMN_GAP}"
+                f"{description_lines[0]}"
+            )
+
+        lines.append(format_hud_row(first_row, width, color=color, selected=selected))
+        for description_line in description_lines[1:]:
+            cont_text = f"{continuation_prefix}{description_line}"
+            styled = (
+                f"{HUD_SELECTED_TEXT}{cont_text}"
+                if (color and selected)
+                else paint(cont_text, HUD_TEXT, color)
+            )
+            lines.append(format_hud_row(styled, width, color=color, selected=selected))
 
     return lines
 
@@ -546,34 +891,50 @@ def render_selector_table(
 def select_package(
     packages: Sequence[Package],
     *,
+    query: str = "",
     input_stream: TextIO = sys.stdin,
     output_stream: TextIO = sys.stdout,
 ) -> Package | None:
-    """Let the developer choose a package in a terminal UI."""
+    """Let the developer choose a package in the tactical terminal HUD."""
     if not packages:
         return None
 
     selected_index = 0
-    output_stream.write(SELECTOR_CLEAR_SCREEN)
-    output_stream.write(render_package_selector(packages, selected_index))
-    output_stream.flush()
+    use_alt_screen = bool(getattr(output_stream, "isatty", lambda: False)())
 
-    while True:
-        key = read_key(input_stream)
-        if key in {"enter", "\n", "\r"}:
-            return packages[selected_index]
-        if key in {"escape", "\x03"}:
-            return None
-        if key == "up":
-            selected_index = (selected_index - 1) % len(packages)
-        elif key == "down":
-            selected_index = (selected_index + 1) % len(packages)
+    def draw() -> None:
+        if use_alt_screen:
+            output_stream.write("\033[H\033[J")
         else:
-            continue
-
-        output_stream.write(SELECTOR_CLEAR_SCREEN)
-        output_stream.write(render_package_selector(packages, selected_index))
+            output_stream.write(SELECTOR_CLEAR_SCREEN)
+        output_stream.write(
+            render_package_selector(packages, selected_index, query=query)
+        )
         output_stream.flush()
+
+    try:
+        if use_alt_screen:
+            output_stream.write(ALT_SCREEN_ENTER)
+            output_stream.flush()
+        draw()
+
+        while True:
+            key = read_key(input_stream)
+            if key in {"enter", "\n", "\r"}:
+                return packages[selected_index]
+            if key in {"escape", "\x03", "q"}:
+                return None
+            if key in {"up", "k"}:
+                selected_index = (selected_index - 1) % len(packages)
+            elif key in {"down", "j"}:
+                selected_index = (selected_index + 1) % len(packages)
+            else:
+                continue
+            draw()
+    finally:
+        if use_alt_screen:
+            output_stream.write(ALT_SCREEN_EXIT)
+            output_stream.flush()
 
 
 def read_key(input_stream: TextIO) -> str:
@@ -614,6 +975,9 @@ def read_posix_key(input_stream: TextIO) -> str:
         tty.setraw(file_descriptor)
         character = input_stream.read(1)
         if character == "\x1b":
+            ready, _, _ = select.select([file_descriptor], [], [], 0.05)
+            if not ready:
+                return "escape"
             sequence = input_stream.read(2)
             if sequence == "[A":
                 return "up"
@@ -634,7 +998,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if arguments.command == "suggest":
         packages = suggest_packages(arguments.query, limit=arguments.limit)
-        print(render_packages(packages, arguments.format))
+        print(render_packages(packages, arguments.format, query=arguments.query))
         return 0
 
     packages = load_catalog()
@@ -691,24 +1055,46 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     packages = suggest_packages(arguments.query, limit=arguments.limit)
+    if arguments.pick:
+        if not packages:
+            return 1
+        try:
+            with (
+                open("/dev/tty", encoding="utf-8") as tty_in,
+                open("/dev/tty", "w", encoding="utf-8") as tty_out,
+            ):
+                selected_package = select_package(
+                    packages,
+                    query=arguments.query,
+                    input_stream=tty_in,
+                    output_stream=tty_out,
+                )
+        except OSError:
+            return 1
+        if selected_package is None:
+            return 130
+        print(selected_package.name)
+        return 0
+
     output_format = "table" if arguments.list else arguments.format
 
     if output_format != "selector":
-        print(render_packages(packages, output_format))
+        print(render_packages(packages, output_format, query=arguments.query))
         return 0
 
     if not packages:
-        print(render_packages(packages, "table"))
+        print(render_packages(packages, "table", query=arguments.query))
         return 0
 
     if not sys.stdin.isatty() or not sys.stdout.isatty():
-        print(render_packages(packages, "table"))
+        print(render_packages(packages, "table", query=arguments.query))
         return 0
 
-    selected_package = select_package(packages)
+    selected_package = select_package(packages, query=arguments.query)
     if selected_package is None:
-        print("\nCancelled.")
+        print(paint("\n[ABORTED]", HUD_ACCENT, should_use_color()))
         return 130
 
-    print(f"\nuv add {selected_package.name}")
+    tag = paint("[LOCKED]", HUD_TITLE, should_use_color())
+    print(f"\n{tag} uv add {selected_package.name}")
     return 0

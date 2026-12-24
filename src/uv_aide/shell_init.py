@@ -178,7 +178,24 @@ complete -F _uvpy_uv_completion uvpy
 
     if shell == "zsh":
         command = quote_posix_shell_string(command_path)
-        return """
+        header_fmt = (
+            "$'\\n%F{65}┌─[%f %B%F{120}UV-AIDE // PKG RADAR%f%b "
+            "%F{65}]─[%f %F{143}TAB/ARROWS%f %F{65}]─[%f "
+            "%F{120}ENTER LOCK%f %F{65}]%f'"
+        )
+        list_prompt = (
+            "'%F{65}└─[%f %F{143}%p%f %F{65}]─[%f "
+            "%F{120}TAB%f %F{108}cycles%f %F{65}]%f'"
+        )
+        select_prompt = (
+            "'%F{65}└─[%f %B%F{120}▸ LOCK%f%b %F{65}·%f "
+            "%F{143}%p%f %F{65}]%f'"
+        )
+        color_rule = (
+            "'=(#b)(#s)([[:alnum:]_.-]##)[[:space:]]##│[[:space:]]##"
+            "([^:]##):(*)=38;5;108=38;5;114;1=38;5;143=38;5;108'"
+        )
+        script = f"""
 zmodload -i zsh/complist
 autoload -Uz compinit
 if ! whence -w compdef >/dev/null 2>&1; then
@@ -187,27 +204,34 @@ fi
 
 zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' menu select=1
 zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' group-name ''
-zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' format '%F{39}curated uv packages%f'
-zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' list-prompt '%F{39}Tab%f cycles'
-zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' select-prompt '%F{39}uv-aide%f'
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' list-separator '│'
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' format {header_fmt}
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' list-prompt {list_prompt}
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' select-prompt {select_prompt}
+zstyle ':completion:*:*:(uv|uvpy):*:uvpy-packages' list-colors \\
+    {color_rule} \\
+    'ma=48;5;22;38;5;120;1'
 
-_uvpy_uv_completion() {
+_uvpy_uv_completion() {{
     if [[ "$words[2]" != "add" ]]; then
         return 1
     fi
 
     local -a packages
-    packages=("${(@f)$(__UVPY_COMMAND__ _complete add "$PREFIX" --format zsh)}")
-    if (( ${#packages} == 0 )); then
+    packages=("${{(@f)$({command} _complete add "$PREFIX" --format zsh)}}")
+    if (( ${{#packages}} == 0 )); then
         return 1
     fi
 
     _describe -t uvpy-packages 'packages' packages -V uvpy-packages
-}
+}}
 
 compdef _uvpy_uv_completion uv
 compdef _uvpy_uv_completion uvpy
-""".strip().replace("__UVPY_COMMAND__", command)
+""".strip()
+        if tab_ui:
+            script = f"{script}\n\n{render_zsh_tab_ui(command)}"
+        return script
 
     if shell == "fish":
         command = quote_posix_shell_string(command_path)
@@ -237,13 +261,48 @@ def quote_powershell_string(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
+def render_zsh_tab_ui(command: str) -> str:
+    """Render an opt-in ZLE Tab UI widget launching the tactical HUD picker."""
+    pattern = (
+        r"(^|[[:space:]])(uv|uvpy)[[:space:]]+add[[:space:]]+([^[:space:]]*)$"
+    )
+    return f"""
+_uvpy_tab_ui() {{
+    local pattern='{pattern}'
+    if [[ "$LBUFFER" =~ $pattern ]]; then
+        local query="${{match[3]}}"
+        local selected
+        selected="$({command} add "$query" --pick --limit 10)"
+        local exit_code=$?
+        if (( exit_code == 0 )) && [[ -n "$selected" ]]; then
+            local prefix="${{LBUFFER%$query}}"
+            LBUFFER="${{prefix}}${{selected}}"
+        elif (( exit_code == 1 )); then
+            zle expand-or-complete
+            return
+        fi
+        zle reset-prompt
+        return
+    fi
+
+    zle expand-or-complete
+}}
+
+zle -N _uvpy_tab_ui
+bindkey '^I' _uvpy_tab_ui
+""".strip()
+
+
 def render_powershell_tab_ui(command: str) -> str:
-    """Render an opt-in PSReadLine Tab UI for uv add."""
+    """Render an opt-in tactical green PSReadLine Tab UI for uv add."""
     return f"""
 function Invoke-UvpyTabUi {{
     $line = ''
     $cursor = 0
-    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState(
+        [ref]$line,
+        [ref]$cursor
+    )
     $prefix = $line.Substring(0, $cursor)
 
     if ($prefix -notmatch '(^|\\s)(uv|uvpy)\\s+add\\s+(?<word>[^\\s]*)$') {{
@@ -306,26 +365,96 @@ function Invoke-UvpyTabUi {{
     $global:UvpyTabUiState.Replacement = $selectedName
     $global:UvpyTabUiState.Index += 1
 
+    $esc = [char]27
+    $rst = "$esc[0m"
+    $brd = "$esc[38;5;65m"
+    $ttl = "$esc[1;38;5;120m"
+    $acc = "$esc[38;5;143m"
+    $nam = "$esc[1;38;5;114m"
+    $txt = "$esc[38;5;108m"
+    $selBg = "$esc[48;5;22m"
+    $selFg = "$esc[48;5;22;1;38;5;120m"
+    $selTag = "$esc[22;48;5;22;38;5;143m"
+    $selTxt = "$esc[22;48;5;22;38;5;150m"
+    $useVt = [bool]$Host.UI.SupportsVirtualTerminal
+
+    $winWidth = 88
+    try {{
+        $rawW = $Host.UI.RawUI.WindowSize.Width - 1
+        $winWidth = [Math]::Max(72, [Math]::Min($rawW, 108))
+    }} catch {{}}
+    $inner = $winWidth - 4
+    $descWidth = [Math]::Max(16, $inner - 38)
+    $countLabel = '{{0:D2}} TARGETS' -f $items.Count
+    $posLabel = '{{0:D2}}/{{1:D2}}' -f ($selectedIndex + 1), $items.Count
+    $queryLabel = if ($query) {{ "[ Q: $query ]─" }} else {{ '' }}
+    $topLeft = "┌─[ UV-AIDE // PKG RADAR ]"
+    $topRight = "$queryLabel[ $countLabel ]─┐"
+    $topGap = [Math]::Max(0, $winWidth - $topLeft.Length - $topRight.Length)
+    $topFill = '─' * $topGap
+    $divider = '├' + ('─' * ($winWidth - 2)) + '┤'
+    $botLeft = "└─[ TAB CYCLE ]"
+    $botRight = "[ $posLabel ]─┘"
+    $botGap = [Math]::Max(0, $winWidth - $botLeft.Length - $botRight.Length)
+    $botFill = '─' * $botGap
+    $headerText = '  PACKAGE             CATEGORY       DESCRIPTION'
+
     Write-Host ''
-    $header = '  PACKAGE             CATEGORY       DESCRIPTION'
-    Write-Host $header -ForegroundColor DarkGray
+    if ($useVt) {{
+        Write-Host "$brd$topLeft$topFill$ttl$topRight$rst"
+        $hdrPad = ' ' * [Math]::Max(0, $inner - $headerText.Length)
+        Write-Host "$brd│$rst $acc$headerText$hdrPad$rst $brd│$rst"
+        Write-Host "$brd$divider$rst"
+    }} else {{
+        Write-Host "$topLeft$topFill$topRight" -ForegroundColor DarkGreen
+        Write-Host $headerText -ForegroundColor DarkYellow
+    }}
+
     for ($index = 0; $index -lt $items.Count; $index += 1) {{
         $columns = $items[$index] -split "`t", 3
         if ($columns.Count -lt 3) {{
             continue
         }}
         $icon = if ($index -eq $selectedIndex) {{ '>' }} else {{ ' ' }}
-        $row = '  {{0}} {{1,-18}} {{2,-14}} {{3}}' -f (
-            $icon,
-            $columns[0],
-            $columns[1],
-            $columns[2]
-        )
-        if ($index -eq $selectedIndex) {{
-            Write-Host $row -ForegroundColor Cyan
-        }} else {{
-            Write-Host $row
+        $pkg = $columns[0]
+        if ($pkg.Length -gt 18) {{ $pkg = $pkg.Substring(0, 17) + '…' }}
+        $cat = "[{{0}}]" -f $columns[1]
+        if ($cat.Length -gt 14) {{ $cat = $cat.Substring(0, 13) + '…' }}
+        $summary = $columns[2]
+        if ($summary.Length -gt $descWidth) {{
+            $summary = $summary.Substring(0, $descWidth - 1) + '…'
         }}
+        $plainRow = ' {{0}} {{1,-18}} {{2,-14}} {{3}}' -f $icon, $pkg, $cat, $summary
+        $rowPad = ' ' * [Math]::Max(0, $inner - $plainRow.Length)
+
+        if ($useVt) {{
+            if ($index -eq $selectedIndex) {{
+                $selLeft = ' {{0}} {{1,-18}} ' -f $icon, $pkg
+                $selCat = '{{0,-14}} ' -f $cat
+                Write-Host (
+                    "$brd│$rst$selBg $selFg$selLeft" +
+                    "$selTag$selCat$selTxt$summary$rowPad $rst$brd│$rst"
+                )
+            }} else {{
+                $leftPart = ' {{0}} ' -f $icon
+                $pkgPart = '{{0,-18}} ' -f $pkg
+                $catPart = '{{0,-14}} ' -f $cat
+                Write-Host (
+                    "$brd│$rst $brd$leftPart$rst$nam$pkgPart$rst" +
+                    "$acc$catPart$rst$txt$summary$rowPad$rst $brd│$rst"
+                )
+            }}
+        }} elseif ($index -eq $selectedIndex) {{
+            Write-Host $plainRow -ForegroundColor Green -BackgroundColor DarkGreen
+        }} else {{
+            Write-Host $plainRow -ForegroundColor DarkGreen
+        }}
+    }}
+
+    if ($useVt) {{
+        Write-Host "$brd$botLeft$botFill$ttl$botRight$rst"
+    }} else {{
+        Write-Host "$botLeft$botFill$botRight" -ForegroundColor DarkGreen
     }}
 }}
 

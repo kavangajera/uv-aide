@@ -3,18 +3,25 @@
 import json
 
 from uv_aide.catalog import Package
-from uv_aide.cli import main, render_package_selector, render_packages, uvpy_main
+from uv_aide.cli import (
+    main,
+    render_package_selector,
+    render_packages,
+    uvpy_main,
+    visible_len,
+)
 
 
 def test_suggest_table_explains_package(capsys) -> None:
     exit_code = main(["suggest", "langsmith"])
 
     output = capsys.readouterr().out
+    normalized = " ".join(output.replace("│", " ").split())
     assert exit_code == 0
     assert "langsmith" in output
     assert "observability" in output
     assert "LangSmith" in output
-    assert "Observability and Evaluation Platform" in output
+    assert "Observability and Evaluation Platform" in normalized
 
 
 def test_suggest_names_is_suitable_for_shell_completion(capsys) -> None:
@@ -76,15 +83,41 @@ def test_wide_output_wraps_descriptions_and_includes_headers() -> None:
         ),
     )
 
-    output = render_packages(packages, "table", terminal_width=72)
+    output = render_packages(packages, "table", terminal_width=72, color=False)
 
-    assert all(len(line) <= 72 for line in output.splitlines())
-    assert output.startswith("PACKAGE")
+    assert all(visible_len(line) <= 72 for line in output.splitlines())
+    assert "UV-AIDE // PKG INTEL" in output
+    assert "PACKAGE" in output
     assert "CATEGORY" in output
     assert "DESCRIPTION" in output
+    assert "[data]" in output
 
 
-def test_selector_highlights_selected_package_with_blue_dot() -> None:
+def test_wide_output_applies_tactical_green_ansi_when_color_enabled() -> None:
+    packages = (
+        Package(
+            name="langchain",
+            summary="Building applications with LLMs through composability.",
+            category="ai",
+            project_url="https://pypi.org/project/langchain/",
+        ),
+    )
+
+    output = render_packages(
+        packages,
+        "table",
+        terminal_width=88,
+        query="lan",
+        color=True,
+    )
+
+    assert all(visible_len(line) <= 88 for line in output.splitlines())
+    assert "\033[1;38;5;120m" in output
+    assert "Q: lan" in output
+    assert "[ai]" in output
+
+
+def test_selector_highlights_selected_package_with_tactical_green_hud() -> None:
     packages = (
         Package(
             name="pandas",
@@ -100,11 +133,22 @@ def test_selector_highlights_selected_package_with_blue_dot() -> None:
         ),
     )
 
-    output = render_package_selector(packages, selected_index=1, terminal_width=96)
+    output = render_package_selector(
+        packages,
+        selected_index=1,
+        terminal_width=96,
+        query="p",
+        color=True,
+    )
 
-    assert "\033[38;5;39m" in output
-    assert "●  python-dotenv" in output
-    assert "○  pandas" in output
+    assert all(visible_len(line) <= 96 for line in output.splitlines())
+    assert "\033[48;5;22;1;38;5;120m" in output
+    assert "▸  python-dotenv" in output
+    assert "·" in output
+    assert "pandas" in output
+    assert "UV-AIDE // PKG RADAR" in output
+    assert "CMD: uv add python-dotenv" in output
+    assert "02/02" in output
     assert "CATEGORY" in output
     assert "Loads environment variables" in output
 
