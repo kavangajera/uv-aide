@@ -1,10 +1,14 @@
 """Tests for the uv-aide command-line interface."""
 
 import json
+import os
+import pty
+import termios
 
 from uv_aide.catalog import Package
 from uv_aide.cli import (
     main,
+    read_posix_key,
     render_package_selector,
     render_packages,
     uvpy_main,
@@ -90,7 +94,7 @@ def test_wide_output_wraps_descriptions_and_includes_headers() -> None:
     assert "PACKAGE" in output
     assert "CATEGORY" in output
     assert "DESCRIPTION" in output
-    assert "[data]" in output
+    assert "[▤ data]" in output
 
 
 def test_wide_output_applies_tactical_green_ansi_when_color_enabled() -> None:
@@ -114,7 +118,7 @@ def test_wide_output_applies_tactical_green_ansi_when_color_enabled() -> None:
     assert all(visible_len(line) <= 88 for line in output.splitlines())
     assert "\033[1;38;5;120m" in output
     assert "Q: lan" in output
-    assert "[ai]" in output
+    assert "[◆ ai]" in output
 
 
 def test_selector_highlights_selected_package_with_tactical_green_hud() -> None:
@@ -146,11 +150,44 @@ def test_selector_highlights_selected_package_with_tactical_green_hud() -> None:
     assert "▸  python-dotenv" in output
     assert "·" in output
     assert "pandas" in output
+    assert "[▤ data]" in output
+    assert "\033[38;5;74m" in output
+    assert "[▪ configuration]" in output
+    assert "\033[22;48;5;22;38;5;143m" in output
     assert "UV-AIDE // PKG RADAR" in output
     assert "CMD: uv add python-dotenv" in output
     assert "02/02" in output
     assert "CATEGORY" in output
     assert "Loads environment variables" in output
+
+
+def test_read_posix_key_handles_csi_ss3_tab_and_bare_escape() -> None:
+    import tty
+
+    sequences = [
+        (b"\x1b[B", "down"),
+        (b"\x1b[A", "up"),
+        (b"\x1bOB", "down"),
+        (b"\x1bOA", "up"),
+        (b"\x1b[Z", "up"),
+        (b"\x1b[H", "home"),
+        (b"\x1b[F", "end"),
+        (b"\t", "down"),
+        (b"\x1b", "escape"),
+        (b"\r", "enter"),
+    ]
+    master_fd, slave_fd = pty.openpty()
+    old_attrs = termios.tcgetattr(slave_fd)
+    try:
+        tty.setcbreak(slave_fd, termios.TCSANOW)
+        with os.fdopen(slave_fd, "rb", buffering=0, closefd=False) as slave_stream:
+            for raw_bytes, expected in sequences:
+                os.write(master_fd, raw_bytes)
+                assert read_posix_key(slave_stream, manage_tty=False) == expected
+    finally:
+        termios.tcsetattr(slave_fd, termios.TCSANOW, old_attrs)
+        os.close(master_fd)
+        os.close(slave_fd)
 
 
 def test_uvpy_add_list_renders_matching_dependency_info(capsys) -> None:

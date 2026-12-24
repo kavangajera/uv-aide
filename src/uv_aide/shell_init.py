@@ -374,8 +374,23 @@ function Invoke-UvpyTabUi {{
     $txt = "$esc[38;5;108m"
     $selBg = "$esc[48;5;22m"
     $selFg = "$esc[48;5;22;1;38;5;120m"
-    $selTag = "$esc[22;48;5;22;38;5;143m"
     $selTxt = "$esc[22;48;5;22;38;5;150m"
+    $catMap = @{{
+        'ai' = @('◆', 120); 'ml' = @('◈', 48); 'nlp' = @('✦', 156)
+        'vector' = @('△', 44); 'data' = @('▤', 74); 'database' = @('≡', 39)
+        'search' = @('⌖', 221); 'web' = @('◎', 81); 'networking' = @('⇄', 73)
+        'cloud' = @('▲', 117); 'security' = @('❖', 203)
+        'observability' = @('◐', 214); 'evaluation' = @('✓', 179)
+        'testing' = @('✧', 220); 'quality' = @('★', 149); 'cli' = @('❯', 154)
+        'workflow' = @('↻', 176); 'integration' = @('⊞', 141)
+        'configuration' = @('▪', 143); 'docs' = @('☰', 186)
+        'visualization' = @('◢', 210); 'scientific' = @('∆', 115)
+        'geospatial' = @('⊕', 78); 'apps' = @('▣', 110)
+        'packaging' = @('▫', 180); 'media' = @('▷', 204)
+        'finance' = @('¤', 222); 'blockchain' = @('◇', 135)
+        'scraping' = @('↓', 209); 'utility' = @('∙', 109)
+        'general' = @('○', 108)
+    }}
     $useVt = [bool]$Host.UI.SupportsVirtualTerminal
 
     $winWidth = 88
@@ -384,7 +399,7 @@ function Invoke-UvpyTabUi {{
         $winWidth = [Math]::Max(72, [Math]::Min($rawW, 108))
     }} catch {{}}
     $inner = $winWidth - 4
-    $descWidth = [Math]::Max(16, $inner - 38)
+    $descWidth = [Math]::Max(16, $inner - 40)
     $countLabel = '{{0:D2}} TARGETS' -f $items.Count
     $posLabel = '{{0:D2}}/{{1:D2}}' -f ($selectedIndex + 1), $items.Count
     $queryLabel = if ($query) {{ "[ Q: $query ]─" }} else {{ '' }}
@@ -418,19 +433,28 @@ function Invoke-UvpyTabUi {{
         $icon = if ($index -eq $selectedIndex) {{ '>' }} else {{ ' ' }}
         $pkg = $columns[0]
         if ($pkg.Length -gt 18) {{ $pkg = $pkg.Substring(0, 17) + '…' }}
-        $cat = "[{{0}}]" -f $columns[1]
-        if ($cat.Length -gt 14) {{ $cat = $cat.Substring(0, 13) + '…' }}
+        $catKey = $columns[1].ToLower()
+        $catInfo = if ($catMap.ContainsKey($catKey)) {{
+            $catMap[$catKey]
+        }} else {{
+            @('○', 108)
+        }}
+        $catIcon = $catInfo[0]
+        $catColor = $catInfo[1]
+        $cat = "[{{0}} {{1}}]" -f $catIcon, $columns[1]
+        if ($cat.Length -gt 16) {{ $cat = $cat.Substring(0, 15) + '…' }}
         $summary = $columns[2]
         if ($summary.Length -gt $descWidth) {{
             $summary = $summary.Substring(0, $descWidth - 1) + '…'
         }}
-        $plainRow = ' {{0}} {{1,-18}} {{2,-14}} {{3}}' -f $icon, $pkg, $cat, $summary
+        $plainRow = ' {{0}} {{1,-18}} {{2,-16}} {{3}}' -f $icon, $pkg, $cat, $summary
         $rowPad = ' ' * [Math]::Max(0, $inner - $plainRow.Length)
 
         if ($useVt) {{
             if ($index -eq $selectedIndex) {{
                 $selLeft = ' {{0}} {{1,-18}} ' -f $icon, $pkg
-                $selCat = '{{0,-14}} ' -f $cat
+                $selCat = '{{0,-16}} ' -f $cat
+                $selTag = "$esc[22;48;5;22;38;5;${{catColor}}m"
                 Write-Host (
                     "$brd│$rst$selBg $selFg$selLeft" +
                     "$selTag$selCat$selTxt$summary$rowPad $rst$brd│$rst"
@@ -438,10 +462,11 @@ function Invoke-UvpyTabUi {{
             }} else {{
                 $leftPart = ' {{0}} ' -f $icon
                 $pkgPart = '{{0,-18}} ' -f $pkg
-                $catPart = '{{0,-14}} ' -f $cat
+                $catPart = '{{0,-16}} ' -f $cat
+                $catFg = "$esc[38;5;${{catColor}}m"
                 Write-Host (
                     "$brd│$rst $brd$leftPart$rst$nam$pkgPart$rst" +
-                    "$acc$catPart$rst$txt$summary$rowPad$rst $brd│$rst"
+                    "$catFg$catPart$rst$txt$summary$rowPad$rst $brd│$rst"
                 )
             }}
         }} elseif ($index -eq $selectedIndex) {{

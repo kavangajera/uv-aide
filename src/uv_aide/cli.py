@@ -40,13 +40,48 @@ HUD_NAME = "\033[1;38;5;114m"
 HUD_TEXT = "\033[38;5;108m"
 HUD_SELECTED_BG = "\033[48;5;22m"
 HUD_SELECTED_FG = "\033[48;5;22;1;38;5;120m"
-HUD_SELECTED_TAG = "\033[22;48;5;22;38;5;143m"
 HUD_SELECTED_TEXT = "\033[22;48;5;22;38;5;150m"
 SELECTOR_CLEAR_SCREEN = "\033[2J\033[H"
 ALT_SCREEN_ENTER = "\033[?1049h\033[?25l"
 ALT_SCREEN_EXIT = "\033[?25h\033[?1049l"
 MIN_DESCRIPTION_WIDTH = 18
 MAX_RENDER_WIDTH = 108
+
+# Unique single-column tactical glyph + 256-color code per catalog category
+CATEGORY_STYLES: dict[str, tuple[str, int]] = {
+    "ai": ("◆", 120),
+    "ml": ("◈", 48),
+    "nlp": ("✦", 156),
+    "vector": ("△", 44),
+    "data": ("▤", 74),
+    "database": ("≡", 39),
+    "search": ("⌖", 221),
+    "web": ("◎", 81),
+    "networking": ("⇄", 73),
+    "cloud": ("▲", 117),
+    "security": ("❖", 203),
+    "observability": ("◐", 214),
+    "evaluation": ("✓", 179),
+    "testing": ("✧", 220),
+    "quality": ("★", 149),
+    "cli": ("❯", 154),
+    "workflow": ("↻", 176),
+    "integration": ("⊞", 141),
+    "configuration": ("▪", 143),
+    "docs": ("☰", 186),
+    "visualization": ("◢", 210),
+    "scientific": ("∆", 115),
+    "geospatial": ("⊕", 78),
+    "apps": ("▣", 110),
+    "packaging": ("▫", 180),
+    "media": ("▷", 204),
+    "finance": ("¤", 222),
+    "blockchain": ("◇", 135),
+    "scraping": ("↓", 209),
+    "utility": ("∙", 109),
+    "general": ("○", 108),
+}
+DEFAULT_CATEGORY_STYLE = ("○", 108)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -534,6 +569,33 @@ def format_target_count(count: int) -> str:
     return f"{count:02d} {noun}"
 
 
+def category_style(category: str) -> tuple[str, int]:
+    """Return the unique tactical icon and ANSI 256-color for a category."""
+    return CATEGORY_STYLES.get(category.lower(), DEFAULT_CATEGORY_STYLE)
+
+
+def format_category_badge(category: str) -> str:
+    """Format a category label with its unique single-column tactical icon."""
+    icon, _ = category_style(category)
+    return f"[{icon} {category}]"
+
+
+def paint_category(
+    badge: str,
+    category: str,
+    *,
+    color: bool,
+    selected: bool = False,
+) -> str:
+    """Colorize a category badge with its own distinct color code."""
+    if not color:
+        return badge
+    _, color_code = category_style(category)
+    if selected:
+        return f"\033[22;48;5;22;38;5;{color_code}m{badge}"
+    return f"\033[38;5;{color_code}m{badge}{HUD_RESET}"
+
+
 def render_packages(
     packages: Sequence[Package],
     output_format: str,
@@ -585,8 +647,16 @@ def render_compact_packages(
             break_on_hyphens=False,
         )
         name_line = paint(clamp_text(package.name, width), HUD_NAME, color)
-        tag = clamp_text(f"[{package.category}]", description_width)
-        category_line = f"{COLUMN_GAP}{paint(tag, HUD_ACCENT, color)}"
+        raw_tag = (
+            format_category_badge(package.category)
+            if color
+            else f"[{package.category}]"
+        )
+        tag = clamp_text(raw_tag, description_width)
+        category_line = (
+            f"{COLUMN_GAP}"
+            f"{paint_category(tag, package.category, color=color)}"
+        )
         desc_lines = [
             f"{COLUMN_GAP}{paint(clamp_text(line, description_width), HUD_TEXT, color)}"
             for line in description_lines
@@ -609,7 +679,7 @@ def render_package_table(
     name_width = max(len("PACKAGE"), *(len(package.name) for package in packages))
     category_width = max(
         len("CATEGORY"),
-        *(len(package.category) + 2 for package in packages),
+        *(len(format_category_badge(package.category)) for package in packages),
     )
     description_width = (
         inner_width - name_width - category_width - (2 * len(COLUMN_GAP))
@@ -648,9 +718,13 @@ def render_package_table(
             break_long_words=False,
             break_on_hyphens=False,
         ) or [""]
-        tag = f"[{package.category}]"
+        tag = format_category_badge(package.category)
         name_cell = paint(f"{package.name:<{name_width}}", HUD_NAME, color)
-        tag_cell = paint(f"{tag:<{category_width}}", HUD_ACCENT, color)
+        tag_cell = paint_category(
+            f"{tag:<{category_width}}",
+            package.category,
+            color=color,
+        )
         first_desc = paint(description_lines[0], HUD_TEXT, color)
         lines.append(
             format_hud_row(
@@ -740,7 +814,7 @@ def render_package_selector(
     lines.append(
         format_hud_bottom(
             width,
-            ("↑/↓ NAV", "↵ LOCK", "ESC ABORT"),
+            ("↑/↓/TAB NAV", "↵ LOCK", "ESC ABORT"),
             position,
             color=use_color,
         )
@@ -764,17 +838,25 @@ def render_compact_selector(
         selected = index == selected_index
         icon = "▸" if selected else "·"
         name_text = clamp_text(f"{icon} {package.name}", inner_width)
-        tag_text = f"  [{package.category}]"
+        tag_text = clamp_text(
+            f"  {format_category_badge(package.category)}",
+            inner_width,
+        )
         if color and selected:
             row_name = f"{HUD_SELECTED_FG}{name_text}"
-            row_tag = f"{HUD_SELECTED_TAG}{tag_text}"
+            row_tag = paint_category(
+                tag_text,
+                package.category,
+                color=True,
+                selected=True,
+            )
         elif color:
             clamped_name = clamp_text(package.name, max(inner_width - 2, 1))
             row_name = (
                 f"{paint(icon, HUD_BORDER, True)} "
                 f"{paint(clamped_name, HUD_NAME, True)}"
             )
-            row_tag = paint(clamp_text(tag_text, inner_width), HUD_ACCENT, True)
+            row_tag = paint_category(tag_text, package.category, color=True)
         else:
             row_name = name_text
             row_tag = tag_text
@@ -813,7 +895,7 @@ def render_selector_table(
     name_width = max(len("PACKAGE"), *(len(package.name) for package in packages))
     category_width = max(
         len("CATEGORY"),
-        *(len(package.category) + 2 for package in packages),
+        *(len(format_category_badge(package.category)) for package in packages),
     )
     description_width = (
         inner_width
@@ -845,7 +927,7 @@ def render_selector_table(
     for index, package in enumerate(packages):
         selected = index == selected_index
         icon = "▸" if selected else "·"
-        tag = f"[{package.category}]"
+        tag = format_category_badge(package.category)
         description_lines = textwrap.wrap(
             package.summary,
             width=description_width,
@@ -854,17 +936,28 @@ def render_selector_table(
         ) or [""]
 
         if color and selected:
+            tag_cell = paint_category(
+                f"{tag:<{category_width}}",
+                package.category,
+                color=True,
+                selected=True,
+            )
             first_row = (
                 f"{HUD_SELECTED_FG}{icon:<{icon_width}}{COLUMN_GAP}"
                 f"{package.name:<{name_width}}{COLUMN_GAP}"
-                f"{HUD_SELECTED_TAG}{tag:<{category_width}}{COLUMN_GAP}"
+                f"{tag_cell}{COLUMN_GAP}"
                 f"{HUD_SELECTED_TEXT}{description_lines[0]}"
             )
         elif color:
+            tag_cell = paint_category(
+                f"{tag:<{category_width}}",
+                package.category,
+                color=True,
+            )
             first_row = (
                 f"{paint(f'{icon:<{icon_width}}', HUD_BORDER, True)}{COLUMN_GAP}"
                 f"{paint(f'{package.name:<{name_width}}', HUD_NAME, True)}{COLUMN_GAP}"
-                f"{paint(f'{tag:<{category_width}}', HUD_ACCENT, True)}{COLUMN_GAP}"
+                f"{tag_cell}{COLUMN_GAP}"
                 f"{paint(description_lines[0], HUD_TEXT, True)}"
             )
         else:
@@ -901,16 +994,29 @@ def select_package(
 
     selected_index = 0
     use_alt_screen = bool(getattr(output_stream, "isatty", lambda: False)())
+    is_posix_tty = os.name != "nt" and bool(
+        getattr(input_stream, "isatty", lambda: False)()
+    )
 
     def draw() -> None:
+        rendered = render_package_selector(packages, selected_index, query=query)
         if use_alt_screen:
             output_stream.write("\033[H\033[J")
+            output_stream.write(rendered.replace("\n", "\r\n"))
         else:
             output_stream.write(SELECTOR_CLEAR_SCREEN)
-        output_stream.write(
-            render_package_selector(packages, selected_index, query=query)
-        )
+            output_stream.write(rendered)
         output_stream.flush()
+
+    old_settings = None
+    file_descriptor = None
+    if is_posix_tty:
+        import termios
+        import tty
+
+        file_descriptor = input_stream.fileno()
+        old_settings = termios.tcgetattr(file_descriptor)
+        tty.setcbreak(file_descriptor, termios.TCSANOW)
 
     try:
         if use_alt_screen:
@@ -919,7 +1025,7 @@ def select_package(
         draw()
 
         while True:
-            key = read_key(input_stream)
+            key = read_key(input_stream, manage_tty=not is_posix_tty)
             if key in {"enter", "\n", "\r"}:
                 return packages[selected_index]
             if key in {"escape", "\x03", "q"}:
@@ -928,21 +1034,31 @@ def select_package(
                 selected_index = (selected_index - 1) % len(packages)
             elif key in {"down", "j"}:
                 selected_index = (selected_index + 1) % len(packages)
+            elif key == "home":
+                selected_index = 0
+            elif key == "end":
+                selected_index = len(packages) - 1
             else:
                 continue
             draw()
+    except KeyboardInterrupt:
+        return None
     finally:
         if use_alt_screen:
             output_stream.write(ALT_SCREEN_EXIT)
             output_stream.flush()
+        if old_settings is not None and file_descriptor is not None:
+            import termios
+
+            termios.tcsetattr(file_descriptor, termios.TCSANOW, old_settings)
 
 
-def read_key(input_stream: TextIO) -> str:
+def read_key(input_stream: TextIO, *, manage_tty: bool = True) -> str:
     """Read a single navigation key from a terminal."""
     if os.name == "nt":
         return read_windows_key()
 
-    return read_posix_key(input_stream)
+    return read_posix_key(input_stream, manage_tty=manage_tty)
 
 
 def read_windows_key() -> str:
@@ -956,7 +1072,13 @@ def read_windows_key() -> str:
             return "up"
         if key == "P":
             return "down"
+        if key == "G":
+            return "home"
+        if key == "O":
+            return "end"
         return key
+    if character == "\t":
+        return "down"
     if character == "\r":
         return "enter"
     if character == "\x1b":
@@ -964,31 +1086,55 @@ def read_windows_key() -> str:
     return character
 
 
-def read_posix_key(input_stream: TextIO) -> str:
-    """Read one POSIX terminal key."""
+def read_posix_key(input_stream: TextIO, *, manage_tty: bool = True) -> str:
+    """Read one POSIX terminal key without buffered escape-sequence loss."""
     import termios
     import tty
 
     file_descriptor = input_stream.fileno()
-    old_settings = termios.tcgetattr(file_descriptor)
+    old_settings = None
+    if manage_tty:
+        old_settings = termios.tcgetattr(file_descriptor)
+        tty.setcbreak(file_descriptor, termios.TCSANOW)
     try:
-        tty.setraw(file_descriptor)
-        character = input_stream.read(1)
+        raw = os.read(file_descriptor, 1)
+        if not raw:
+            return "escape"
+        character = raw.decode("utf-8", errors="ignore")
         if character == "\x1b":
-            ready, _, _ = select.select([file_descriptor], [], [], 0.05)
+            ready, _, _ = select.select([file_descriptor], [], [], 0.08)
             if not ready:
                 return "escape"
-            sequence = input_stream.read(2)
-            if sequence == "[A":
-                return "up"
-            if sequence == "[B":
-                return "down"
+            first = os.read(file_descriptor, 1).decode("utf-8", errors="ignore")
+            if first in {"[", "O"}:
+                sequence = ""
+                while len(sequence) < 8:
+                    ready, _, _ = select.select([file_descriptor], [], [], 0.05)
+                    if not ready:
+                        break
+                    nxt = os.read(file_descriptor, 1).decode("utf-8", errors="ignore")
+                    sequence += nxt
+                    if nxt and (nxt.isalpha() or nxt == "~"):
+                        break
+                if sequence.endswith("A") or sequence == "Z":
+                    return "up"
+                if sequence.endswith("B"):
+                    return "down"
+                if sequence.endswith("H") or sequence == "1~":
+                    return "home"
+                if sequence.endswith("F") or sequence == "4~":
+                    return "end"
             return "escape"
+        if character in {"\t", "\x0e"}:
+            return "down"
+        if character == "\x10":
+            return "up"
         if character in {"\n", "\r"}:
             return "enter"
         return character
     finally:
-        termios.tcsetattr(file_descriptor, termios.TCSADRAIN, old_settings)
+        if old_settings is not None:
+            termios.tcsetattr(file_descriptor, termios.TCSANOW, old_settings)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1060,13 +1206,13 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
             return 1
         try:
             with (
-                open("/dev/tty", encoding="utf-8") as tty_in,
+                open("/dev/tty", "rb", buffering=0) as tty_in,
                 open("/dev/tty", "w", encoding="utf-8") as tty_out,
             ):
                 selected_package = select_package(
                     packages,
                     query=arguments.query,
-                    input_stream=tty_in,
+                    input_stream=tty_in,  # type: ignore[arg-type]
                     output_stream=tty_out,
                 )
         except OSError:
