@@ -46,14 +46,14 @@ User intent → _SearchIndex (0.3ms) + optional BAAI/bge-small-en-v1.5 cosine RA
 ### Global install (core, zero deps)
 
 ```console
-uv tool install --force --refresh-package uv-add-complete "uv-add-complete==0.2.0"
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete==0.2.1"
 uvpy init --yes
 ```
 
 ### With semantic cosine RAG (`--rag`)
 
 ```console
-uv tool install --force --refresh-package uv-add-complete "uv-add-complete[rag]==0.2.0"
+uv tool install --force --refresh-package uv-add-complete "uv-add-complete[rag]==0.2.1"
 uvpy init --yes
 ```
 
@@ -87,8 +87,9 @@ uvpy init --yes --no-tab-ui                               # Plain native complet
 | `↑` / `k` / `Shift+Tab` / `Ctrl-P` | Previous target |
 | `Home` / `End` | Jump to first / last target |
 | `/` | Focus `◈ AI SEARCH ▸` bar (no table flicker while typing) |
-| `Ctrl-A` | Run AI Radar on the current search bar text |
-| `Enter` | Run AI search (when editing) or lock `uv add <pkg>` |
+| `Ctrl-A` | Toggle **`[ AI:ON ]`** / **`[ AI:OFF ]`** live inside the HUD |
+| `Ctrl-G` | Toggle **`[ RAG:ON ]`** / **`[ RAG:OFF ]`** (`bge-small`) live inside the HUD |
+| `Enter` | Run search (when editing) or lock `uv add <pkg>` |
 | `Esc` / `q` / `Ctrl-C` | Unfocus search bar or abort cleanly |
 
 ## `[ 05 // CATEGORY RADAR LEGEND ]`
@@ -122,9 +123,11 @@ uvpy ai status                                # Hardware specs & 16GB RAM gate
 uvpy ai start                                 # Start managed mlx_lm.server
 uvpy ai stop                                  # Stop managed mlx_lm.server
 uvpy ai search                                # Open interactive AI search HUD
-uvpy ai search "pdf parsing for rag" --rag    # RAG + popularity + AI rerank
-uvpy ai search "voice agents" --rag --no-ai   # Instant 0.4s offline RAG + RRF
-uvpy ai search "pdf ocr" --think              # Enable Qwen thinking mode
+uvpy rag                                      # Shortcut: AI:ON + RAG:ON HUD
+uvpy rag "voice agents"                       # Shortcut: ai search --rag
+uvpy rag "voice agents" --no-ai               # Instant 0.4s offline RAG + RRF
+uvpy ai search -r "pdf parsing for rag"       # Short flags: -r (--rag), -t (--think), -l (--list)
+uvpy ai search "pdf ocr" -t                   # Enable Qwen thinking mode
 uvpy add py --list                            # Framed tactical intel table
 uvpy _complete add fast --format names        # Plain names for scripts
 uv-aide packages                              # List entire offline catalog

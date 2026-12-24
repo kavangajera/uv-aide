@@ -245,3 +245,46 @@ def test_selector_renders_in_hud_search_bar_and_inline_loader() -> None:
     assert "QUERYING Qwen [00.6s]" in output
     assert "TYPE QUERY" in output
     assert "↵ AI SEARCH" in output
+
+
+def test_selector_renders_ai_and_rag_toggle_switches() -> None:
+    result = ai_search_packages("vector db", limit=5, allow_ai=False)
+    output_on = render_package_selector(
+        result.packages,
+        selected_index=0,
+        terminal_width=92,
+        search_text="vector",
+        search_focused=True,
+        ai_enabled=True,
+        rag_enabled=True,
+        color=False,
+    )
+    output_off = render_package_selector(
+        result.packages,
+        selected_index=0,
+        terminal_width=92,
+        search_text="vector",
+        search_focused=False,
+        ai_enabled=False,
+        rag_enabled=False,
+        color=False,
+    )
+
+    assert all(visible_len(line) <= 92 for line in output_on.splitlines())
+    assert "[ AI:ON ]" in output_on
+    assert "[ RAG:ON ]" in output_on
+    assert "^A AI" in output_on
+    assert "^G RAG" in output_on
+    assert "[ AI:OFF ]" in output_off
+    assert "[ RAG:OFF ]" in output_off
+
+
+def test_uvpy_rag_shortcut_runs_semantic_search(capsys) -> None:
+    from uv_aide.cli import uvpy_main
+
+    exit_code = uvpy_main(["rag", "voice agents", "--no-ai", "--list"])
+    output = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert "pipecat-ai" in output
+    assert "UV-AIDE // AI RADAR" in output

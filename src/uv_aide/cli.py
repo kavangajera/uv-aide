@@ -366,11 +366,13 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         help="Model identifier to send in requests.",
     )
     ai_search_parser.add_argument(
+        "-t",
         "--think",
         action="store_true",
         help="Enable Qwen thinking mode (slower, deeper reasoning).",
     )
     ai_search_parser.add_argument(
+        "-r",
         "--rag",
         action="store_true",
         help="Use semantic cosine RAG (BAAI/bge-small-en-v1.5 via fastembed).",
@@ -381,11 +383,60 @@ def build_uvpy_parser() -> argparse.ArgumentParser:
         help="Skip the LLM and run offline hybrid search only.",
     )
     ai_search_parser.add_argument(
+        "-l",
         "--list",
         action="store_true",
         help="Print results as a static tactical table instead of picker.",
     )
     ai_search_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print structured JSON output.",
+    )
+
+    rag_parser = subparsers.add_parser(
+        "rag",
+        help="Shortcut for `uvpy ai search --rag` (semantic RAG + AI HUD).",
+    )
+    rag_parser.add_argument(
+        "query",
+        nargs="*",
+        help="Natural-language dependency intent (opens HUD if omitted).",
+    )
+    rag_parser.add_argument(
+        "--limit",
+        type=positive_integer,
+        default=DEFAULT_AI_LIMIT,
+        help=f"Maximum recommendations (default: {DEFAULT_AI_LIMIT}).",
+    )
+    rag_parser.add_argument(
+        "--base-url",
+        default=os.environ.get("UVPY_AI_URL", DEFAULT_AI_BASE_URL),
+        help="OpenAI-compatible server base URL.",
+    )
+    rag_parser.add_argument(
+        "--model",
+        default=os.environ.get("UVPY_AI_MODEL", DEFAULT_AI_MODEL),
+        help="Model identifier to send in requests.",
+    )
+    rag_parser.add_argument(
+        "-t",
+        "--think",
+        action="store_true",
+        help="Enable Qwen thinking mode (slower, deeper reasoning).",
+    )
+    rag_parser.add_argument(
+        "--no-ai",
+        action="store_true",
+        help="Run semantic cosine RAG + stars/forks without calling the LLM.",
+    )
+    rag_parser.add_argument(
+        "-l",
+        "--list",
+        action="store_true",
+        help="Print results as a static tactical table instead of picker.",
+    )
+    rag_parser.add_argument(
         "--json",
         action="store_true",
         help="Print structured JSON output.",
@@ -593,8 +644,16 @@ def format_hud_top(
                 continue
             if index:
                 badge_parts.append(paint("─", HUD_BORDER, True))
+            if badge == "AI:ON":
+                b_color = HUD_TITLE
+            elif badge == "RAG:ON":
+                b_color = HUD_AI_ICON
+            elif badge in {"AI:OFF", "RAG:OFF"}:
+                b_color = "\033[38;5;242m"
+            else:
+                b_color = HUD_ACCENT
             badge_parts.append(paint("[ ", HUD_BORDER, True))
-            badge_parts.append(paint(badge, HUD_ACCENT, True))
+            badge_parts.append(paint(badge, b_color, True))
             badge_parts.append(paint(" ]", HUD_BORDER, True))
         parts.extend(badge_parts)
         parts.append(paint("─┐", HUD_BORDER, True))
@@ -890,6 +949,8 @@ def render_package_selector(
     search_focused: bool = False,
     loader_text: str = "",
     show_ai_hint: bool = False,
+    ai_enabled: bool | None = None,
+    rag_enabled: bool | None = None,
 ) -> str:
     """Render a tactical olive/phosphor-green interactive package picker."""
     use_color = ("NO_COLOR" not in os.environ) if color is None else color
@@ -909,6 +970,10 @@ def render_package_selector(
         badges.insert(0, ai_badge)
     elif query and not is_ai_mode:
         badges.insert(0, f"Q: {query}")
+    if rag_enabled is not None:
+        badges.insert(0, "RAG:ON" if rag_enabled else "RAG:OFF")
+    if ai_enabled is not None:
+        badges.insert(0, "AI:ON" if ai_enabled else "AI:OFF")
 
     position = (
         f"{selected_index + 1:02d}/{len(packages):02d}"
@@ -1028,9 +1093,15 @@ def render_package_selector(
         )
 
     if search_focused:
-        footer_hints = ("TYPE QUERY", "↵ AI SEARCH", "ESC BROWSE")
+        if ai_enabled is not None or rag_enabled is not None:
+            footer_hints = ("↵ SEARCH", "^A AI", "^G RAG", "ESC")
+        else:
+            footer_hints = ("TYPE QUERY", "↵ AI SEARCH", "ESC BROWSE")
     elif show_ai_hint or is_ai_mode:
-        footer_hints = ("/ SEARCH", "↑/↓ NAV", "↵ LOCK")
+        if ai_enabled is not None or rag_enabled is not None:
+            footer_hints = ("/ SEARCH", "^A AI", "^G RAG", "↵ LOCK")
+        else:
+            footer_hints = ("/ SEARCH", "↑/↓ NAV", "↵ LOCK")
     else:
         footer_hints = ("↑/↓/TAB NAV", "↵ LOCK", "ESC ABORT")
 
@@ -1292,6 +1363,8 @@ def select_package(
     current_meta = meta_line
     current_reasons = dict(reasons) if reasons else {}
     last_ai_query = (ai_query or "").strip() if ai_query is not None else ""
+    ai_on = allow_ai
+    rag_on = use_rag
     use_alt_screen = bool(getattr(output_stream, "isatty", lambda: False)())
     is_posix_tty = os.name != "nt" and bool(
         getattr(input_stream, "isatty", lambda: False)()
@@ -1310,6 +1383,8 @@ def select_package(
             search_focused=search_focused,
             loader_text=loader_text,
             show_ai_hint=enable_ai_search,
+            ai_enabled=ai_on if enable_ai_search else None,
+            rag_enabled=rag_on if enable_ai_search else None,
         )
         if use_alt_screen:
             output_stream.write("\033[H\033[J")
@@ -1331,8 +1406,8 @@ def select_package(
             base_url=base_url,
             model=model,
             enable_thinking=enable_thinking,
-            allow_ai=allow_ai,
-            use_rag=use_rag,
+            allow_ai=ai_on,
+            use_rag=rag_on,
             draw_fn=draw,
         )
         current_packages = list(pkgs)
@@ -1385,7 +1460,17 @@ def select_package(
                 continue
 
             if key == "\x01" and enable_ai_search:
-                trigger_ai()
+                ai_on = not ai_on
+                last_ai_query = ""
+                mode_state = "AI Radar ON" if ai_on else "AI Radar OFF (fast local)"
+                current_meta = f"Switched: {mode_state}"
+                draw()
+                continue
+            if key == "\x07" and enable_ai_search:
+                rag_on = not rag_on
+                last_ai_query = ""
+                rag_state = "RAG ON (bge-small)" if rag_on else "RAG OFF"
+                current_meta = f"Switched: {rag_state}"
                 draw()
                 continue
 
@@ -1434,9 +1519,11 @@ def select_package(
             output_stream.write(ALT_SCREEN_EXIT)
             output_stream.flush()
         if old_settings is not None and file_descriptor is not None:
+            import contextlib
             import termios
 
-            termios.tcsetattr(file_descriptor, termios.TCSANOW, old_settings)
+            with contextlib.suppress(termios.error, OSError):
+                termios.tcsetattr(file_descriptor, termios.TCSANOW, old_settings)
 
 
 def read_key(input_stream: TextIO, *, manage_tty: bool = True) -> str:
@@ -1940,6 +2027,11 @@ def uvpy_main(argv: Sequence[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
 
     if arguments.command == "ai":
+        return handle_ai_command(arguments)
+
+    if arguments.command == "rag":
+        arguments.ai_command = "search"
+        arguments.rag = True
         return handle_ai_command(arguments)
 
     if arguments.command == "completion":
